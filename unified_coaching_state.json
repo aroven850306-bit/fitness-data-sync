@@ -1,6 +1,6 @@
 {
   "engine_version": "v2.6.1",
-  "generated_at_kst": "2026-11-29 07:42:00 KST",
+  "generated_at_kst": "2026-11-29 08:40:29 KST",
   "as_of_date": "2026-11-29",
   "baselines": {
     "official_ftp_watts": 194.0,
@@ -32,7 +32,7 @@
     "effective_grade": "B",
     "effective_score": 75.6,
     "is_hold_after_workout": false,
-    "sleep_debt_3d_hours": 8.8,
+    "sleep_debt_3d_hours": 1.0,
     "hrv_today": 32.0,
     "hrv_7d_avg": 29.6,
     "hrv_delta_pct": 8.1,
