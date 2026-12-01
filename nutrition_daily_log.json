@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at_kst": "2026-12-01 13:01 KST",
+  "updated_at_kst": "2026-12-01 13:32 KST",
   "target_weight_kg": 72,
   "current_weight_kg": 77.4,
   "daily_logs": {
@@ -11,9 +11,9 @@
       "carbs_g": 152,
       "protein_g": 90,
       "fat_g": 72,
-      "garmin_active_kcal": 6,
-      "garmin_steps": 483,
-      "net_balance_vs_budget": 161,
+      "garmin_active_kcal": 83,
+      "garmin_steps": 3774,
+      "net_balance_vs_budget": 238,
       "meals": [
         {
           "id": 1796083441326,
