@@ -7,16 +7,16 @@
     "2026-12-01": {
       "date": "2026-12-01",
       "weight_kg": 76.9,
-      "meal_count": 3,
-      "intake_kcal": 760,
-      "carbs_g": 55,
-      "protein_g": 47,
-      "fat_g": 38,
+      "meal_count": 4,
+      "intake_kcal": 1680,
+      "carbs_g": 177,
+      "protein_g": 87,
+      "fat_g": 69,
       "garmin_active_kcal": 211,
       "ride_kcal": 0,
       "other_activity_kcal": 211,
       "garmin_steps": 8251,
-      "net_balance_vs_budget": 1231,
+      "net_balance_vs_budget": 311,
       "meals": [
         {
           "id": "meal_1796104551514",
@@ -79,6 +79,27 @@
           "vitC": 0,
           "vitD": 0,
           "vitE": 0,
+          "photo": ""
+        },
+        {
+          "id": "meal_1796104605454",
+          "timeAdded": "14:56",
+          "slot": "점심",
+          "name": "잡곡밥, 김치국, 돈까스, 고기완자야채볶음, 부추무침, 견과류조림, 배추김치 (약 750g)",
+          "kcal": 920,
+          "c": 122,
+          "p": 40,
+          "f": 31,
+          "sugar": 15,
+          "fiber": 8,
+          "sodium": 1850,
+          "potassium": 680,
+          "calcium": 115,
+          "iron": 4.5,
+          "vitB": 1.1,
+          "vitC": 28,
+          "vitD": 1,
+          "vitE": 3.2,
           "photo": ""
         }
       ]
