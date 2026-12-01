@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at_kst": "2026-12-01 09:04:00 KST",
+  "updated_at_kst": "2026-12-01 09:22:00 KST",
   "active_date": "2026-12-01",
   "daily_logs": {
     "2026-12-01": {
@@ -20,10 +20,10 @@
       },
       "garmin_activity": {
         "type": "base",
-        "title": "화요일 기초 Z1~Z2 60분 예정 (아침 동기화 대기 · 11/30 야간 훈련 완료)",
+        "title": "화요일 기초 Z1~Z2 60분 예정 (09:20 KST 가민 실측 동기화 반영)",
         "rideKcal": 0,
-        "activeKcal": 120,
-        "steps": 1200
+        "activeKcal": 6,
+        "steps": 483
       },
       "meals": [
         {
