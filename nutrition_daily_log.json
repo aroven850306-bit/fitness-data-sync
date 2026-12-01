@@ -1,18 +1,20 @@
 {
-  "schema_version": "1.1",
-  "updated_at_kst": "2026-12-01 15:44 KST",
+  "schema_version": "1.2",
+  "updated_at_kst": "2026-12-01 16:01 KST",
   "target_weight_kg": 72,
   "current_weight_kg": 76.9,
   "daily_logs": {
     "2026-12-01": {
       "date": "2026-12-01",
       "weight_kg": 76.9,
+      "custom_weight_kg": null,
       "meal_count": 5,
       "intake_kcal": 1982,
       "carbs_g": 201,
       "protein_g": 120,
       "fat_g": 79,
       "garmin_active_kcal": 211,
+      "custom_exercise_kcal": null,
       "ride_kcal": 0,
       "other_activity_kcal": 211,
       "garmin_steps": 8251,
