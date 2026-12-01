@@ -519,7 +519,7 @@ def compute_coaching_state(daily_df: pd.DataFrame, now_kst: datetime, ftp: float
         "anaerobic_pct": round((latest_ana or 0.0) / lf_sum * 100.0, 1) if lf_sum > 0 else None,
     }
 
-    # 계층 2: 주간 지표
+    # 계층 2: 주간 지표 (tss_7d, monotony_7d, strain_7d, ctl_ramp_rate)
     tss_7d = round(sum(_to_float(v) or 0.0 for v in recent_7_df["tss"].tolist()), 1) if not recent_7_df.empty else 0.0
     weekly_target_tss = 260.0
     weekly_tss_achievement_pct = round((tss_7d / weekly_target_tss) * 100.0, 1) if weekly_target_tss > 0 else None
@@ -528,16 +528,35 @@ def compute_coaching_state(daily_df: pd.DataFrame, now_kst: datetime, ftp: float
     tss_mean_7d = float(np.mean(tss_list_7d)) if tss_list_7d else 0.0
     tss_std_7d = float(np.std(tss_list_7d)) if tss_list_7d else 0.0
     monotony_7d = round(tss_mean_7d / tss_std_7d, 2) if tss_std_7d > 0 else None
+    strain_7d = round(tss_7d * monotony_7d, 1) if monotony_7d is not None else 0.0
+
+    ctl_ramp_rate: Optional[float] = None
+    if not daily_df.empty and "ctl" in daily_df.columns:
+        ctl_vals = [_to_float(v) for v in daily_df["ctl"].tolist() if _to_float(v) is not None]
+        if len(ctl_vals) >= 8:
+            ctl_ramp_rate = round(ctl_vals[-1] - ctl_vals[-8], 1)
+        elif len(ctl_vals) >= 2:
+            ctl_ramp_rate = round(ctl_vals[-1] - ctl_vals[0], 1)
+
+    # 계층 3: 월간 지표 (28일 평균 EF, 28일 최고 NP, 후보 eFTP)
+    ef_28d_vals = [_to_float(v) for v in recent_28_df["ef"].tolist() if _to_float(v) is not None] if (not recent_28_df.empty and "ef" in recent_28_df.columns) else []
+    ef_28d_avg = round(float(np.mean(ef_28d_vals)), 2) if ef_28d_vals else None
+
+    np_28d_vals = [_to_float(v) for v in recent_28_df["np_watts"].tolist() if _to_float(v) is not None] if (not recent_28_df.empty and "np_watts" in recent_28_df.columns) else []
+    peak_np_28d = round(float(np.max(np_28d_vals)), 1) if np_28d_vals else None
+
+    candidate_eftp: Optional[float] = None
+    if peak_np_28d is not None:
+        est_ftp_28d = round(peak_np_28d * 0.95, 1)
+        if est_ftp_28d > ftp:
+            candidate_eftp = est_ftp_28d
+
     # 계층 4: 대회 전 지표 (garmin_health 최신 유효 체중 우선 반영, 미측정일 폴백 지원)
     days_to_event = (EVENT_DATE - as_of_date).days
     latest_weight_kg = DEFAULT_WEIGHT_KG
     weight_measured_date = "기준값(77.4kg)"
     if not daily_df.empty and "weight_kg" in daily_df.columns:
-        valid_weights = daily_df[
-            daily_df["weight_kg"].apply(
-                lambda x: (fw := _to_float(x)) is not None and 40.0 <= fw <= 150.0
-            )
-        ]
+        valid_weights = daily_df[daily_df["weight_kg"].apply(lambda x: _to_float(x) is not None and 40.0 <= float(_to_float(x)) <= 150.0)]
         if not valid_weights.empty:
             last_w_row = valid_weights.iloc[-1]
             parsed_w = _to_float(last_w_row.get("weight_kg"))
@@ -554,7 +573,7 @@ def compute_coaching_state(daily_df: pd.DataFrame, now_kst: datetime, ftp: float
     latest_1s_txt = _read_latest_1s_summary_text()
 
     return {
-        "engine_version": "v2.7.0",
+        "engine_version": "v2.7.1",
         "generated_at_kst": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
         "as_of_date": today_str,
         "baselines": {
