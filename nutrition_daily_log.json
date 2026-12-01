@@ -7,17 +7,39 @@
     "2026-12-01": {
       "date": "2026-12-01",
       "weight_kg": 76.9,
-      "meal_count": 0,
-      "intake_kcal": 0,
-      "carbs_g": 0,
-      "protein_g": 0,
-      "fat_g": 0,
+      "meal_count": 1,
+      "intake_kcal": 540,
+      "carbs_g": 8,
+      "protein_g": 42,
+      "fat_g": 37,
       "garmin_active_kcal": 211,
       "ride_kcal": 0,
       "other_activity_kcal": 211,
       "garmin_steps": 8251,
-      "net_balance_vs_budget": 1991,
-      "meals": []
+      "net_balance_vs_budget": 1451,
+      "meals": [
+        {
+          "id": "meal_1796104551514",
+          "timeAdded": "14:55",
+          "slot": "아침",
+          "name": "목살 구이 1인분(200g) + 쌈채소",
+          "kcal": 540,
+          "c": 8,
+          "p": 42,
+          "f": 37,
+          "sugar": 2,
+          "fiber": 4,
+          "sodium": 510,
+          "potassium": 740,
+          "calcium": 60,
+          "iron": 2.4,
+          "vitB": 1.8,
+          "vitC": 18,
+          "vitD": 35,
+          "vitE": 1.4,
+          "photo": ""
+        }
+      ]
     }
   }
 }
