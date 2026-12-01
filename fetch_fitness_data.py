@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Garmin Connect + Strava 데이터 수집 스크립트 (운영 정리 및 Strava 확장 통합 버전)
+Garmin Connect + Strava 데이터 수집 스크립트 (운영 정리 및 Strava 확장 통합 버전 + 체중 weight_kg 자동 수집)
 - 루트 디렉토리(./)에 CSV 및 fit_files/ 저장
 - Garmin 세션 토큰(JSON/파일/디렉토리) 우선 복원 + 이메일/비밀번호 로그인 fallback (429 회피 지원)
-- 가민 웰니스 + Training Readiness / Training Load / ACWR 수집 (불필요한 404 로그 억제)
+- 가민 웰니스 + Training Readiness / Training Load / ACWR + 최신 체중(weight_kg) 수집 (불필요한 404 로그 억제)
 - 바디배터리 현재 잔량(body_battery_current) 실측값 안전 추출 (없으면 None으로 유지)
 - Strava 확장 수집:
   1) 활동 상세 조회(RPE perceived_exertion, 칼로리, 트레이너 여부, 최대 속도)
@@ -19,7 +19,7 @@ import os
 import tempfile
 import time
 import zipfile
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
@@ -92,6 +92,94 @@ def _to_float(val: Any, ndigits: Optional[int] = 2) -> Optional[float]:
         return num
     except (ValueError, TypeError):
         return None
+
+
+def _normalize_garmin_weight_kg(raw_weight: Any) -> Optional[float]:
+    """
+    가민 커넥트 체중 원시값을 kg 단위로 변환한다.
+    - Garmin Connect API는 대부분 그램(g, 예: 77400.0) 단위로 반환하므로 > 300이면 / 1000.0 처리
+    - 이미 kg 단위(예: 77.4)인 경우 그대로 소수점 2자리 반올림 반환
+    """
+    if raw_weight is None or isinstance(raw_weight, bool):
+        return None
+    try:
+        val = float(raw_weight)
+    except (ValueError, TypeError):
+        return None
+    if not np.isfinite(val) or val <= 0:
+        return None
+    kg = val / 1000.0 if val > 300.0 else val
+    if 35.0 <= kg <= 200.0:
+        return round(kg, 2)
+    return None
+
+
+def _fetch_garmin_daily_weights(
+    client: Garmin,
+    start_date: date,
+    end_date: date,
+) -> Dict[str, float]:
+    """
+    지정 기간(start_date ~ end_date) 동안 가민 커넥트의 체중 기록을 날짜별(YYYY-MM-DD) 딕셔너리로 수집한다.
+    1순위: get_weigh_ins(start_str, end_str) -> dailyWeightSummaries / dateWeightList 파싱
+    2순위: get_body_composition(start_str, end_str) -> dateWeightList 파싱
+    3순위: 당일 get_user_summary(end_str) 내 weight 필드 폴백
+    """
+    weight_by_date: Dict[str, float] = {}
+    start_str = start_date.isoformat()
+    end_str = end_date.isoformat()
+
+    # 1순위: get_weigh_ins API 조회
+    if "get_weigh_ins" not in _UNSUPPORTED_ENDPOINTS and hasattr(client, "get_weigh_ins"):
+        try:
+            res = client.get_weigh_ins(start_str, end_str)
+            if isinstance(res, dict):
+                for summary in res.get("dailyWeightSummaries", []) or []:
+                    d_str = str(summary.get("summaryDate") or "").strip()[:10]
+                    latest_entry = summary.get("latestWeight") or {}
+                    w_kg = _normalize_garmin_weight_kg(latest_entry.get("weight"))
+                    if d_str and w_kg is not None:
+                        weight_by_date[d_str] = w_kg
+
+                for item in res.get("dateWeightList", []) or []:
+                    d_str = str(item.get("calendarDate") or item.get("summaryDate") or "").strip()[:10]
+                    w_kg = _normalize_garmin_weight_kg(item.get("weight"))
+                    if d_str and w_kg is not None:
+                        weight_by_date[d_str] = w_kg
+        except Exception as exc:
+            if "404" in str(exc):
+                _UNSUPPORTED_ENDPOINTS.add("get_weigh_ins")
+            else:
+                print(f"[WARN] Garmin get_weigh_ins 조회 실패: {exc}", flush=True)
+
+    # 2순위: get_body_composition API 폴백
+    if not weight_by_date and "get_body_composition" not in _UNSUPPORTED_ENDPOINTS and hasattr(client, "get_body_composition"):
+        try:
+            comp = client.get_body_composition(start_str, end_str)
+            if isinstance(comp, dict):
+                for item in comp.get("dateWeightList", []) or []:
+                    d_str = str(item.get("calendarDate") or "").strip()[:10]
+                    w_kg = _normalize_garmin_weight_kg(item.get("weight"))
+                    if d_str and w_kg is not None:
+                        weight_by_date[d_str] = w_kg
+        except Exception as exc:
+            if "404" in str(exc):
+                _UNSUPPORTED_ENDPOINTS.add("get_body_composition")
+            else:
+                print(f"[WARN] Garmin get_body_composition 조회 실패: {exc}", flush=True)
+
+    # 3순위: 당일 user_summary 내 weight 필드 확인
+    if end_str not in weight_by_date and hasattr(client, "get_user_summary"):
+        try:
+            u_sum = client.get_user_summary(end_str)
+            if isinstance(u_sum, dict):
+                w_kg = _normalize_garmin_weight_kg(u_sum.get("weight"))
+                if w_kg is not None:
+                    weight_by_date[end_str] = w_kg
+        except Exception:
+            pass
+
+    return weight_by_date
 
 
 def _load_performance_baseline() -> Tuple[float, float, float]:
@@ -561,12 +649,22 @@ def _fetch_readiness_and_load(client: Garmin, d_str: str) -> Dict[str, Any]:
 
 
 def fetch_garmin_health(client: Garmin, days: int = WELLNESS_DAYS) -> pd.DataFrame:
-    """가민 웰니스 + Training Readiness / Training Load / ACWR + 바디배터리 현재 잔량 수집"""
+    """가민 웰니스 + Training Readiness / Training Load / ACWR + 바디배터리 현재 잔량 + 최신 체중(weight_kg) 수집"""
     csv_path = DATA_DIR / "garmin_health.csv"
     existing_df = pd.read_csv(csv_path) if csv_path.exists() else pd.DataFrame()
 
     rows: List[Dict[str, Any]] = []
     today = datetime.now().date()
+    start_day = today - timedelta(days=max(0, days - 1))
+
+    # 최근 WELLNESS_DAYS 기간의 체중 기록(YYYY-MM-DD -> kg) 일괄 조회
+    weight_by_date = _fetch_garmin_daily_weights(client, start_day, today)
+    if weight_by_date:
+        latest_w_date = sorted(weight_by_date.keys())[-1]
+        print(
+            f"[OK] Garmin 체중 동기화: {len(weight_by_date)}건 (최신 {latest_w_date}: {weight_by_date[latest_w_date]}kg)",
+            flush=True,
+        )
 
     for offset in range(days):
         d_str = (today - timedelta(days=offset)).isoformat()
@@ -598,6 +696,7 @@ def fetch_garmin_health(client: Garmin, days: int = WELLNESS_DAYS) -> pd.DataFra
         active_kcal = None
         total_kcal = None
         steps = None
+        weight_kg = weight_by_date.get(d_str)
 
         try:
             stats = client.get_stats(d_str) or {}
@@ -660,6 +759,10 @@ def fetch_garmin_health(client: Garmin, days: int = WELLNESS_DAYS) -> pd.DataFra
                     except (ValueError, TypeError):
                         pass
             steps = stats.get("totalSteps")
+            if weight_kg is None:
+                weight_kg = _normalize_garmin_weight_kg(
+                    _find_first_value(stats, ["weight", "bodyWeight", "weightInGrams"])
+                )
         except Exception:
             pass
 
@@ -846,6 +949,7 @@ def fetch_garmin_health(client: Garmin, days: int = WELLNESS_DAYS) -> pd.DataFra
         rows.append(
             {
                 "date": d_str,
+                "weight_kg": weight_kg,
                 "resting_hr": resting_hr,
                 "min_hr": _to_float(min_hr, ndigits=0),
                 "max_hr": _to_float(max_hr, ndigits=0),
