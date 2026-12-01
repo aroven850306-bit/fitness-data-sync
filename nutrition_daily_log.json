@@ -1,22 +1,22 @@
 {
   "schema_version": "1.0",
-  "updated_at_kst": "2026-12-01 07:59:00 KST",
+  "updated_at_kst": "2026-12-01 09:04:00 KST",
   "active_date": "2026-12-01",
   "daily_logs": {
     "2026-12-01": {
       "date": "2026-12-01",
-      "meal_count": 0,
+      "meal_count": 2,
       "intake": {
-        "kcal": 0,
-        "c": 0,
-        "p": 0,
-        "f": 0,
-        "sugar": 0,
-        "fiber": 0,
-        "sodium": 0,
-        "potassium": 0,
-        "calcium": 0,
-        "iron": 0
+        "kcal": 690,
+        "c": 44,
+        "p": 48,
+        "f": 34,
+        "sugar": 4,
+        "fiber": 7,
+        "sodium": 900,
+        "potassium": 955,
+        "calcium": 120,
+        "iron": 3.5
       },
       "garmin_activity": {
         "type": "base",
@@ -25,7 +25,40 @@
         "activeKcal": 120,
         "steps": 1200
       },
-      "meals": []
+      "meals": [
+        {
+          "id": 1796083441326,
+          "timeAdded": "09:04",
+          "slot": "🌅 아침",
+          "name": "돼지 목살 구이 (200g) + 쌈채소 + 현미밥 반공기",
+          "kcal": 680,
+          "c": 42,
+          "p": 48,
+          "f": 34,
+          "sugar": 4,
+          "fiber": 7,
+          "sodium": 890,
+          "potassium": 840,
+          "calcium": 115,
+          "iron": 3.4
+        },
+        {
+          "id": 1796083453402,
+          "timeAdded": "09:04",
+          "slot": "🍎 간식·음료",
+          "name": "아이스 아메리카노 (무가당)",
+          "kcal": 10,
+          "c": 2,
+          "p": 0,
+          "f": 0,
+          "sugar": 0,
+          "fiber": 0,
+          "sodium": 10,
+          "potassium": 115,
+          "calcium": 5,
+          "iron": 0.1
+        }
+      ]
     }
   }
 }
