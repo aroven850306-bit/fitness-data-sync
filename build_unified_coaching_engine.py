@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-통합 사이클링 코칭 분석 엔진 (일·주·월·대회 전 4계층 판단)
+통합 사이클링 코칭 분석 엔진 (일·주·월·대회 전 4계층 판단 + 가민 최신 체중 자동 연동)
 - 7종 데이터 자산(fit_analysis_report.csv, garmin_activities.csv, strava_activities.csv,
   strava_segments.csv, latest_ride_1s_summary.txt, garmin_health.csv, readiness_v2_summary.csv) 통합
 - 단일 원천 정규화: 가민 EPOC 부하(activity_training_load) 배제 및 공식 FTP 194W 파워 기반 TSS 단일 열 사용
+- 가민 커넥트 최신 체중(weight_kg) 자동 반영: 일별 시계열(weight_kg) 및 W/kg, 감량 잔여량 실시간 계산
 - 일·주·월·대회 전 4계층 코칭 지표 산출 후 산출물 저장:
   1) unified_daily_metrics.csv
   2) unified_coaching_state.json
@@ -28,12 +29,12 @@ import pandas as pd
 KST = ZoneInfo("Asia/Seoul")
 DATA_DIR = Path(os.getenv("FITNESS_DATA_DIR", "."))
 
-# 고정 기준치
+# 고정 기준치 및 폴백 체중
 DEFAULT_FTP = 194.0
 DEFAULT_LTHR = 147.0
 DEFAULT_MAX_HR = 173.0
 TARGET_FTP = 240.0
-CURRENT_WEIGHT_KG = 77.4
+DEFAULT_WEIGHT_KG = 77.4
 TARGET_WEIGHT_KG = 72.0
 EVENT_DATE = date(2027, 4, 3)
 
@@ -377,6 +378,7 @@ def build_daily_timeseries(sessions_df: pd.DataFrame, as_of_date: date) -> pd.Da
     c_rhr = _pick_col(health_df, ["resting_hr", "rhr", "resting_heart_rate"]) if not health_df.empty else None
     c_stress = _pick_col(health_df, ["avg_stress", "average_stress", "stress_avg"]) if not health_df.empty else None
     c_bb = _pick_col(health_df, ["body_battery_current", "body_battery_morning", "body_battery"]) if not health_df.empty else None
+    c_weight = _pick_col(health_df, ["weight_kg", "weight", "body_weight_kg"]) if not health_df.empty else None
 
     cur = start_date
     while cur <= as_of_date:
@@ -424,6 +426,7 @@ def build_daily_timeseries(sessions_df: pd.DataFrame, as_of_date: date) -> pd.Da
             "resting_hr": _to_float(h_row.get(c_rhr)) if c_rhr else None,
             "avg_stress": _to_float(h_row.get(c_stress)) if c_stress else None,
             "body_battery_current": _to_float(h_row.get(c_bb)) if c_bb else None,
+            "weight_kg": _to_float(h_row.get(c_weight)) if c_weight else None,
         })
         cur += timedelta(days=1)
 
@@ -525,30 +528,29 @@ def compute_coaching_state(daily_df: pd.DataFrame, now_kst: datetime, ftp: float
     tss_mean_7d = float(np.mean(tss_list_7d)) if tss_list_7d else 0.0
     tss_std_7d = float(np.std(tss_list_7d)) if tss_list_7d else 0.0
     monotony_7d = round(tss_mean_7d / tss_std_7d, 2) if tss_std_7d > 0 else None
-    strain_7d = round(tss_7d * monotony_7d, 1) if (monotony_7d is not None) else None
-
-    ctl_now = _to_float(today_row.get("ctl"))
-    ctl_7d_ago = _to_float(daily_df.iloc[-8]["ctl"]) if len(daily_df) >= 8 else (_to_float(daily_df.iloc[0]["ctl"]) if not daily_df.empty else None)
-    ctl_ramp_rate = round(ctl_now - ctl_7d_ago, 1) if (ctl_now is not None and ctl_7d_ago is not None) else None
-
-    # 계층 3: 월간 지표 (28일)
-    ef_vals_28d = [_to_float(v) for v in recent_28_df["ef"].tolist() if _to_float(v) is not None] if not recent_28_df.empty else []
-    ef_28d_avg = round(float(np.mean(ef_vals_28d)), 2) if ef_vals_28d else None
-    np_vals_28d = [_to_float(v) for v in recent_28_df["np_watts"].tolist() if _to_float(v) is not None] if not recent_28_df.empty else []
-    peak_np_28d = round(max(np_vals_28d), 1) if np_vals_28d else None
-    candidate_eftp = round(peak_np_28d * 0.95, 1) if (peak_np_28d is not None and peak_np_28d * 0.95 > ftp) else None
-
-    # 계층 4: 대회 전 지표
+    # 계층 4: 대회 전 지표 (garmin_health 최신 유효 체중 우선 반영, 미측정일 폴백 지원)
     days_to_event = (EVENT_DATE - as_of_date).days
-    current_wkg = round(ftp / CURRENT_WEIGHT_KG, 2)
+    latest_weight_kg = DEFAULT_WEIGHT_KG
+    weight_measured_date = "기준값(77.4kg)"
+    if not daily_df.empty and "weight_kg" in daily_df.columns:
+        valid_weights = daily_df[daily_df["weight_kg"].apply(lambda x: _to_float(x) is not None and 40.0 <= float(_to_float(x)) <= 150.0)]
+        if not valid_weights.empty:
+            last_w_row = valid_weights.iloc[-1]
+            parsed_w = _to_float(last_w_row.get("weight_kg"))
+            if parsed_w is not None:
+                latest_weight_kg = round(parsed_w, 2)
+                weight_measured_date = str(last_w_row.get("date"))
+
+    current_wkg = round(ftp / latest_weight_kg, 2) if latest_weight_kg > 0 else round(ftp / DEFAULT_WEIGHT_KG, 2)
     target_wkg = round(TARGET_FTP / TARGET_WEIGHT_KG, 2)
+    weight_to_lose_kg = round(max(0.0, latest_weight_kg - TARGET_WEIGHT_KG), 2)
     ftp_progress_pct = round((ftp / TARGET_FTP) * 100.0, 1)
 
     phase = _get_phase_targets(as_of_date)
     latest_1s_txt = _read_latest_1s_summary_text()
 
     return {
-        "engine_version": "v2.6.1",
+        "engine_version": "v2.7.0",
         "generated_at_kst": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
         "as_of_date": today_str,
         "baselines": {
@@ -556,7 +558,8 @@ def compute_coaching_state(daily_df: pd.DataFrame, now_kst: datetime, ftp: float
             "official_lthr_bpm": lthr,
             "max_hr_bpm": max_hr,
             "target_ftp_watts": TARGET_FTP,
-            "current_weight_kg": CURRENT_WEIGHT_KG,
+            "current_weight_kg": latest_weight_kg,
+            "weight_measured_date": weight_measured_date,
             "target_weight_kg": TARGET_WEIGHT_KG,
             "event_date": EVENT_DATE.isoformat(),
             "days_to_event": days_to_event,
@@ -598,6 +601,9 @@ def compute_coaching_state(daily_df: pd.DataFrame, now_kst: datetime, ftp: float
             "candidate_eftp_rule": "후보 자동 덮어쓰기 금지 · 표준 테스트/검증 확정 시 일괄 갱신",
         },
         "layer4_event_prep": {
+            "current_weight_kg": latest_weight_kg,
+            "weight_measured_date": weight_measured_date,
+            "weight_to_lose_kg": weight_to_lose_kg,
             "current_wkg": current_wkg,
             "target_wkg": target_wkg,
             "ftp_progress_pct": ftp_progress_pct,
@@ -640,7 +646,7 @@ def build_summary_text(state: Dict[str, Any]) -> str:
         f"- [부하 포커스 3종({l1['load_focus_date']})]: 저유산소 {_fmt_num(lf['low_aerobic'], '', 0)} ({_fmt_num(ratios['low_aerobic_pct'], '%')}) | 고유산소 {_fmt_num(lf['high_aerobic'], '', 0)} ({_fmt_num(ratios['high_aerobic_pct'], '%')}) | 무산소 {_fmt_num(lf['anaerobic'], '', 0)} ({_fmt_num(ratios['anaerobic_pct'], '%')})",
         f"- [2계층·주간] 7일 TSS: {_fmt_num(l2['tss_7d'])} / {_fmt_num(l2['weekly_target_tss'])} ({_fmt_num(l2['tss_achievement_pct'], '%')}) | Monotony: {_fmt_num(l2['monotony_7d'], '', 2)} | Strain: {_fmt_num(l2['strain_7d'])} | CTL 7일변화: {_fmt_num(l2['ctl_ramp_rate_7d'])}",
         f"- [3계층·월간] 28일 평균 EF: {_fmt_num(l3['ef_28d_avg'], '', 2)} | 28일 최고 NP: {_fmt_num(l3['peak_np_28d'], 'W')} | 후보 eFTP: {_fmt_num(l3['candidate_eftp_watts'], 'W')}",
-        f"- [4계층·대회전] 현재 {_fmt_num(l4['current_wkg'], 'W/kg', 2)} (FTP 달성률 {_fmt_num(l4['ftp_progress_pct'], '%')}) -> 목표 {_fmt_num(l4['target_wkg'], 'W/kg', 2)} | {l4['course_summary']}",
+        f"- [4계층·대회전] 체중 {_fmt_num(l4['current_weight_kg'], 'kg')} ({l4['weight_measured_date']} · 목표까지 -{_fmt_num(l4['weight_to_lose_kg'], 'kg')}) | 현재 {_fmt_num(l4['current_wkg'], 'W/kg', 2)} (FTP 달성률 {_fmt_num(l4['ftp_progress_pct'], '%')}) -> 목표 {_fmt_num(l4['target_wkg'], 'W/kg', 2)} | {l4['course_summary']}",
     ]
     return "\n".join(lines)
 
