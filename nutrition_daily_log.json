@@ -7,16 +7,16 @@
     "2026-12-01": {
       "date": "2026-12-01",
       "weight_kg": 76.9,
-      "meal_count": 2,
-      "intake_kcal": 750,
-      "carbs_g": 53,
+      "meal_count": 3,
+      "intake_kcal": 760,
+      "carbs_g": 55,
       "protein_g": 47,
       "fat_g": 38,
       "garmin_active_kcal": 211,
       "ride_kcal": 0,
       "other_activity_kcal": 211,
       "garmin_steps": 8251,
-      "net_balance_vs_budget": 1241,
+      "net_balance_vs_budget": 1231,
       "meals": [
         {
           "id": "meal_1796104551514",
@@ -58,6 +58,27 @@
           "vitC": 0,
           "vitD": 0,
           "vitE": 0.5,
+          "photo": ""
+        },
+        {
+          "id": "meal_1796104573978",
+          "timeAdded": "14:56",
+          "slot": "간식·음료",
+          "name": "아이스 아메리카노 (무가당)",
+          "kcal": 10,
+          "c": 2,
+          "p": 0,
+          "f": 0,
+          "sugar": 0,
+          "fiber": 0,
+          "sodium": 10,
+          "potassium": 115,
+          "calcium": 5,
+          "iron": 0.1,
+          "vitB": 0.1,
+          "vitC": 0,
+          "vitD": 0,
+          "vitE": 0,
           "photo": ""
         }
       ]
