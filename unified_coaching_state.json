@@ -1,6 +1,6 @@
 {
   "engine_version": "v2.7.1",
-  "generated_at_kst": "2026-12-02 20:08:58 KST",
+  "generated_at_kst": "2026-12-02 22:16:57 KST",
   "as_of_date": "2026-12-02",
   "baselines": {
     "official_ftp_watts": 194.0,
@@ -29,10 +29,10 @@
     ]
   },
   "layer1_daily": {
-    "readiness_status": "B · 강도 조정 (파워 5~10% 하향 또는 세트 축소)",
-    "effective_grade": "B",
-    "effective_score": 75.6,
-    "is_hold_after_workout": false,
+    "readiness_status": "⏸ 보류 (내일 기상 후 동기화 대기)",
+    "effective_grade": "HOLD",
+    "effective_score": null,
+    "is_hold_after_workout": true,
     "sleep_debt_3d_hours": 1.7,
     "hrv_today": 30.0,
     "hrv_7d_avg": 30.9,
@@ -40,29 +40,29 @@
     "rhr_today": 49.0,
     "rhr_7d_avg": 50.4,
     "rhr_delta_bpm": -1.4,
-    "load_focus_date": "2026-12-01",
+    "load_focus_date": "2026-12-02",
     "load_focus_3": {
-      "low_aerobic": 994.6,
-      "high_aerobic": 484.8,
+      "low_aerobic": 950.5,
+      "high_aerobic": 599.2,
       "anaerobic": 115.7,
       "ratios_pct": {
-        "low_aerobic_pct": 62.4,
-        "high_aerobic_pct": 30.4,
-        "anaerobic_pct": 7.3
+        "low_aerobic_pct": 57.1,
+        "high_aerobic_pct": 36.0,
+        "anaerobic_pct": 6.9
       }
     },
     "latest_1s_summary_present": true
   },
   "layer2_weekly": {
-    "tss_7d": 276.3,
+    "tss_7d": 342.7,
     "weekly_target_tss": 260.0,
-    "tss_achievement_pct": 106.3,
-    "monotony_7d": 1.24,
-    "strain_7d": 342.6,
-    "ctl_ramp_rate_7d": 2.0
+    "tss_achievement_pct": 131.8,
+    "monotony_7d": 1.73,
+    "strain_7d": 592.9,
+    "ctl_ramp_rate_7d": 3.5
   },
   "layer3_monthly": {
-    "ef_28d_avg": 1.13,
+    "ef_28d_avg": 1.14,
     "peak_np_28d": 181.9,
     "candidate_eftp_watts": null,
     "candidate_eftp_rule": "후보 자동 덮어쓰기 금지 · 표준 테스트/검증 확정 시 일괄 갱신"
@@ -77,17 +77,17 @@
     "course_summary": "고성공룡나라 그란폰도 B코스 (약 118.8km / 상승 약 1,252m / 핵심 업힐 2.49km · 평균 9.4%)"
   },
   "training_balance_latest": {
-    "ctl": 28.5,
-    "atl": 35.4,
-    "tsb": -6.9,
-    "acwr": 1.24
+    "ctl": 30.0,
+    "atl": 44.2,
+    "tsb": -14.2,
+    "acwr": 1.47
   },
   "ingestion_meta": {
     "tss_standard": "Power-based TSS @ FTP 194W (EPOC activity_training_load excluded)",
-    "fit_rows": 49,
-    "garmin_activity_rows": 49,
-    "strava_activity_rows": 62,
+    "fit_rows": 50,
+    "garmin_activity_rows": 50,
+    "strava_activity_rows": 63,
     "strava_segment_rows": 48,
-    "unified_session_rows": 66
+    "unified_session_rows": 67
   }
 }
