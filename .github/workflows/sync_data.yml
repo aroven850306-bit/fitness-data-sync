@@ -110,11 +110,19 @@ jobs:
             echo "[WARN] build_unified_coaching_engine.py 파일이 없어 통합 코칭 엔진 단계를 건너뜁니다."
           fi
 
-      - name: Run Extended Coaching Analytics (v4.4)
+      - name: 6-1. 확장 코칭 분석 3대 엔진 실행 (순응도 · W'배터리 · 페달링 역학 v4.4)
+        env:
+          FTP_WATTS: ${{ vars.FTP_WATTS || '194' }}
+          LTHR_BPM: ${{ vars.LTHR_BPM || '147' }}
+          MAX_HR: ${{ vars.MAX_HR || '173' }}
+          TZ: Asia/Seoul
         run: |
-          python run_extended_analytics.py
+          if [ -f run_extended_analytics.py ]; then
+            python run_extended_analytics.py
+          else
+            echo "[WARN] run_extended_analytics.py 파일이 없어 확장 분석 단계를 건너뜁니다."
           fi
-          
+
       - name: 7. Google Drive 스프레드시트 및 상태 파일 동기화
         env:
           GDRIVE_CREDENTIALS: ${{ secrets.GDRIVE_CREDENTIALS }}
