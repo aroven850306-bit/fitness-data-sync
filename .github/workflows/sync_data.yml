@@ -1,22 +1,18 @@
-
 name: Sync Garmin and Strava Data
 
 on:
   schedule:
     # 1. KST 00:00 ~ 06:59 : 수집 중단
 
-    # 2. KST 07:03 ~ 09:53 : 기상 후 수면/HRV/바디배터리 집중 동기화
-    # 10분 간격
+    # 2. KST 07:03 ~ 09:53 : 기상 후 수면/HRV/바디배터리 집중 동기화 (10분 간격)
     - cron: "3-53/10 22-23 * * *"
     - cron: "3-53/10 0 * * *"
 
-    # 3. KST 10:13 ~ 17:13 : 주간 일반 시간대 동기화
-    # 30분 간격
+    # 3. KST 10:13 ~ 17:13 : 주간 일반 시간대 동기화 (30분 간격)
     - cron: "13,43 1-7 * * *"
     - cron: "13 8 * * *"
 
-    # 4. KST 18:03 ~ 23:53 : 저녁/야간 라이딩 직후
-    # FIT 및 코칭 엔진 집중 동기화 (10분 간격)
+    # 4. KST 18:03 ~ 23:53 : 저녁/야간 라이딩 직후 FIT 및 코칭 엔진 집중 동기화 (10분 간격)
     - cron: "3-53/10 9-14 * * *"
 
   workflow_dispatch:
@@ -51,30 +47,16 @@ jobs:
           from pathlib import Path
 
           p = Path("cycling_daily_report_11_23.html")
-          lines = p.read_text(
-              encoding="utf-8",
-              errors="ignore"
-          ).splitlines(keepends=True)
+          lines = p.read_text(encoding="utf-8", errors="ignore").splitlines(keepends=True)
 
           cleaned = [
               ln for ln in lines
-              if ln.strip() not in (
-                  "html",
-                  "`html",
-                  "```",
-                  "```html"
-              )
+              if ln.strip() not in ("html", "`html", "```", "```html")
           ]
 
           if len(cleaned) != len(lines):
-              p.write_text(
-                  "".join(cleaned),
-                  encoding="utf-8"
-              )
-              print(
-                  "[OK] Removed stray markdown fence lines "
-                  "from cycling_daily_report_11_23.html"
-              )
+              p.write_text("".join(cleaned), encoding="utf-8")
+              print("[OK] Removed stray markdown fence lines from cycling_daily_report_11_23.html")
           EOF
           fi
 
@@ -91,13 +73,10 @@ jobs:
 
           if [ -f requirements.txt ]; then
             pip install -r requirements.txt
-
           elif [ -f pyproject.toml ]; then
             pip install .
-
           else
             echo "[WARN] requirements.txt 또는 pyproject.toml이 없어 기본 필수 패키지를 설치합니다."
-
             pip install \
               garminconnect \
               fitparse \
@@ -129,7 +108,6 @@ jobs:
           ACTIVITY_LIMIT: ${{ github.event.inputs.activity_limit || '100' }}
 
           TZ: Asia/Seoul
-
         run: |
           python fetch_fitness_data.py
 
@@ -140,7 +118,6 @@ jobs:
           LTHR_BPM: ${{ vars.LTHR_BPM || '147' }}
           MAX_HR: ${{ vars.MAX_HR || '173' }}
           TZ: Asia/Seoul
-
         run: |
           if [ -f analyze_fit.py ]; then
             python analyze_fit.py
@@ -161,7 +138,6 @@ jobs:
           LTHR_BPM: ${{ vars.LTHR_BPM || '147' }}
           MAX_HR: ${{ vars.MAX_HR || '173' }}
           TZ: Asia/Seoul
-
         run: |
           if [ -f build_unified_coaching_engine.py ]; then
             python build_unified_coaching_engine.py
@@ -176,7 +152,6 @@ jobs:
           LTHR_BPM: ${{ vars.LTHR_BPM || '147' }}
           MAX_HR: ${{ vars.MAX_HR || '173' }}
           TZ: Asia/Seoul
-
         run: |
           if [ -f run_extended_analytics.py ]; then
             python run_extended_analytics.py
@@ -190,7 +165,6 @@ jobs:
           GDRIVE_CREDENTIALS: ${{ secrets.GDRIVE_CREDENTIALS }}
           GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
           TZ: Asia/Seoul
-
         run: |
           if [ -z "$GDRIVE_CREDENTIALS" ] || [ -z "$GDRIVE_FOLDER_ID" ]; then
             echo "[WARN] GDRIVE_CREDENTIALS 또는 GDRIVE_FOLDER_ID가 비어 있어 Google Drive 동기화를 건너뜁니다."
@@ -207,7 +181,6 @@ jobs:
       - name: 8. 변경된 CSV/JSON/요약 산출물 저장소 커밋
         env:
           TZ: Asia/Seoul
-
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -216,8 +189,8 @@ jobs:
 
           if git diff --staged --quiet; then
             echo "[INFO] 커밋할 변경 사항이 없습니다."
-
           else
             git commit -m "chore: sync fitness data & coaching state ($(date '+%Y-%m-%d %H:%M KST'))"
-            git push
+            git pull --rebase origin main || (git rebase --abort && git pull --no-rebase -X ours origin main)
+            git push origin main
           fi
