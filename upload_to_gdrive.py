@@ -141,6 +141,7 @@ def main() -> None:
         ("readiness_v2_summary.csv", "readiness_v2_summary"),
         ("strava_segments.csv", "strava_segments"),
         ("unified_daily_metrics.csv", "unified_daily_metrics"),
+        ("extended_analytics_summary.csv", "extended_analytics_summary"),
     ]
     for csv_file, sheet_name in csv_targets:
         update_google_sheet_from_csv(service, folder_id, csv_file, sheet_name)
