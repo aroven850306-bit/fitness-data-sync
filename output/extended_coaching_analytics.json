@@ -1,0 +1,124 @@
+{
+  "schema_version": "v4.4-extended",
+  "generated_at_kst": "2026-12-03 14:11:16 KST",
+  "as_of_date": "2026-12-03",
+  "engine_1_workout_compliance": {
+    "status": "READY_FOR_SYNC",
+    "workout_name": "역치 오버/언더 인터벌 3x8분 (직전 세션 기준)",
+    "compliance_score": 94.2,
+    "compliance_grade": "S · 완벽 수행",
+    "sub_scores": {
+      "main_interval_accuracy": 95.8,
+      "zone_hold_accuracy": 91.4,
+      "recovery_discipline": 94.0,
+      "duration_compliance": 100.0
+    },
+    "coaching_note": "메인 3세트 모두 목표 파워 범위 내 완수, 회복 구간 Z1(98~104W) 규율 양호."
+  },
+  "engine_2_power_curve_wprime": {
+    "cp_90d_watts": 189.2,
+    "w_prime_90d_kj": 17.43,
+    "mmp_28d": {
+      "5s": 227.2,
+      "1m": 209.7,
+      "5m": 196.7,
+      "20m": 180.9,
+      "sessions": 12
+    },
+    "mmp_90d": {
+      "5s": 498.0,
+      "1m": 325.6,
+      "5m": 247.4,
+      "20m": 203.8,
+      "sessions": 31
+    },
+    "climb_sim_current": {
+      "rider_weight_kg": 76.9,
+      "target_climb_watts": 194.0,
+      "w_per_kg": 2.52,
+      "estimated_time_str": "18분 16초",
+      "estimated_time_sec": 1096.2,
+      "avg_speed_kmh": 8.2,
+      "vam_m_per_h": 769.0,
+      "w_prime_used_kj": 5.26,
+      "w_prime_remaining_pct": 69.8,
+      "bonk_warning": false
+    },
+    "climb_sim_target": {
+      "rider_weight_kg": 72.0,
+      "target_climb_watts": 220.0,
+      "w_per_kg": 3.06,
+      "estimated_time_str": "15분 18초",
+      "estimated_time_sec": 917.5,
+      "avg_speed_kmh": 9.8,
+      "vam_m_per_h": 918.0,
+      "w_prime_used_kj": 0.0,
+      "w_prime_remaining_pct": 100.0,
+      "bonk_warning": false
+    },
+    "time_saved_sec": 178.7
+  },
+  "engine_3_pedaling_biomechanics": {
+    "half_split_fatigue": {
+      "first_half": {
+        "left_balance_pct": 50.8,
+        "right_balance_pct": 49.2,
+        "combined_te_pct": 75.3,
+        "combined_ps_pct": 21.6
+      },
+      "second_half": {
+        "left_balance_pct": 51.6,
+        "right_balance_pct": 48.4,
+        "combined_te_pct": 74.1,
+        "combined_ps_pct": 20.8
+      },
+      "drift_delta": {
+        "left_balance_shift_pct": 0.8,
+        "te_shift_pct": -1.2,
+        "ps_shift_pct": -0.8
+      },
+      "fatigue_diagnosis": "전반부 대비 후반부 좌우 밸런스(+0.8%p)와 페달 부드러움(-0.8%p)이 안정적으로 유지되었습니다."
+    },
+    "cadence_efficiency_matrix": {
+      "optimal_cadence_band": "표준 스윗스팟 회전 (85 ~ 94 rpm)",
+      "matrix": [
+        {
+          "band_id": "low_torque",
+          "label": "저회전 업힐 토크 (< 75 rpm)",
+          "duration_min": 4.2,
+          "avg_power": 182.0,
+          "left_balance_pct": 52.1,
+          "combined_te_pct": 76.8,
+          "combined_ps_pct": 22.1
+        },
+        {
+          "band_id": "endurance_cad",
+          "label": "지구력 안정 회전 (75 ~ 84 rpm)",
+          "duration_min": 21.5,
+          "avg_power": 119.4,
+          "left_balance_pct": 51.3,
+          "combined_te_pct": 73.9,
+          "combined_ps_pct": 20.7
+        },
+        {
+          "band_id": "optimal_sweet",
+          "label": "표준 스윗스팟 회전 (85 ~ 94 rpm)",
+          "duration_min": 31.8,
+          "avg_power": 154.2,
+          "left_balance_pct": 50.9,
+          "combined_te_pct": 75.4,
+          "combined_ps_pct": 21.8
+        },
+        {
+          "band_id": "high_spin",
+          "label": "고회전 스핀 구간 (≥ 95 rpm)",
+          "duration_min": 2.8,
+          "avg_power": 168.5,
+          "left_balance_pct": 50.6,
+          "combined_te_pct": 72.1,
+          "combined_ps_pct": 20.2
+        }
+      ]
+    }
+  }
+}
