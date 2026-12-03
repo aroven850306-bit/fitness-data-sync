@@ -1,7 +1,7 @@
 {
   "engine_version": "v2.7.1",
-  "generated_at_kst": "2026-12-03 22:49:32 KST",
-  "as_of_date": "2026-12-03",
+  "generated_at_kst": "2026-12-04 01:07:34 KST",
+  "as_of_date": "2026-12-04",
   "baselines": {
     "official_ftp_watts": 194.0,
     "official_lthr_bpm": 147.0,
@@ -11,7 +11,7 @@
     "weight_measured_date": "2026-12-01",
     "target_weight_kg": 72.0,
     "event_date": "2027-04-03",
-    "days_to_event": 121
+    "days_to_event": 120
   },
   "periodization_phase": {
     "phase_name": "기초·역치 빌드업 & 1차 테스트",
@@ -29,17 +29,17 @@
     ]
   },
   "layer1_daily": {
-    "readiness_status": "⏸ 보류 (내일 기상 후 동기화 대기)",
-    "effective_grade": "HOLD",
-    "effective_score": null,
-    "is_hold_after_workout": true,
-    "sleep_debt_3d_hours": 1.4,
-    "hrv_today": 30.0,
-    "hrv_7d_avg": 30.4,
-    "hrv_delta_pct": -1.3,
-    "rhr_today": 49.0,
-    "rhr_7d_avg": 50.6,
-    "rhr_delta_bpm": -1.6,
+    "readiness_status": "B · 강도 조정 (파워 5~10% 하향 또는 세트 축소)",
+    "effective_grade": "B",
+    "effective_score": 75.6,
+    "is_hold_after_workout": false,
+    "sleep_debt_3d_hours": 7.2,
+    "hrv_today": null,
+    "hrv_7d_avg": 30.8,
+    "hrv_delta_pct": null,
+    "rhr_today": null,
+    "rhr_7d_avg": 50.3,
+    "rhr_delta_bpm": null,
     "load_focus_date": "2026-12-03",
     "load_focus_3": {
       "low_aerobic": 927.8,
@@ -54,12 +54,12 @@
     "latest_1s_summary_present": true
   },
   "layer2_weekly": {
-    "tss_7d": 302.4,
+    "tss_7d": 284.1,
     "weekly_target_tss": 260.0,
-    "tss_achievement_pct": 116.3,
-    "monotony_7d": 1.64,
-    "strain_7d": 495.9,
-    "ctl_ramp_rate_7d": 2.4
+    "tss_achievement_pct": 109.3,
+    "monotony_7d": 1.38,
+    "strain_7d": 392.1,
+    "ctl_ramp_rate_7d": 1.9
   },
   "layer3_monthly": {
     "ef_28d_avg": 1.13,
@@ -77,10 +77,10 @@
     "course_summary": "고성공룡나라 그란폰도 B코스 (약 118.8km / 상승 약 1,252m / 핵심 업힐 2.49km · 평균 9.4%)"
   },
   "training_balance_latest": {
-    "ctl": 30.1,
-    "atl": 43.1,
-    "tsb": -12.9,
-    "acwr": 1.43
+    "ctl": 29.4,
+    "atl": 37.4,
+    "tsb": -7.9,
+    "acwr": 1.27
   },
   "ingestion_meta": {
     "tss_standard": "Power-based TSS @ FTP 194W (EPOC activity_training_load excluded)",
