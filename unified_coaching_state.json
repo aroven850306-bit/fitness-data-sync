@@ -1,7 +1,7 @@
 {
   "engine_version": "v2.7.1",
-  "generated_at_kst": "2026-12-04 23:28:20 KST",
-  "as_of_date": "2026-12-04",
+  "generated_at_kst": "2026-12-05 00:36:01 KST",
+  "as_of_date": "2026-12-05",
   "baselines": {
     "official_ftp_watts": 194.0,
     "official_lthr_bpm": 147.0,
@@ -11,7 +11,7 @@
     "weight_measured_date": "2026-12-01",
     "target_weight_kg": 72.0,
     "event_date": "2027-04-03",
-    "days_to_event": 120
+    "days_to_event": 119
   },
   "periodization_phase": {
     "phase_name": "기초·역치 빌드업 & 1차 테스트",
@@ -29,18 +29,18 @@
     ]
   },
   "layer1_daily": {
-    "readiness_status": "⏸ 보류 (내일 기상 후 동기화 대기)",
-    "effective_grade": "HOLD",
-    "effective_score": null,
-    "is_hold_after_workout": true,
-    "sleep_debt_3d_hours": 1.3,
-    "hrv_today": 31.0,
-    "hrv_7d_avg": 30.9,
-    "hrv_delta_pct": 0.3,
-    "rhr_today": 47.0,
-    "rhr_7d_avg": 49.9,
-    "rhr_delta_bpm": -2.9,
-    "load_focus_date": "2026-12-04",
+    "readiness_status": "B · 강도 조정 (파워 5~10% 하향 또는 세트 축소)",
+    "effective_grade": "B",
+    "effective_score": 75.6,
+    "is_hold_after_workout": false,
+    "sleep_debt_3d_hours": 8.4,
+    "hrv_today": null,
+    "hrv_7d_avg": 31.2,
+    "hrv_delta_pct": null,
+    "rhr_today": null,
+    "rhr_7d_avg": 49.2,
+    "rhr_delta_bpm": null,
+    "load_focus_date": "2026-12-05",
     "load_focus_3": {
       "low_aerobic": 948.8,
       "high_aerobic": 599.2,
@@ -62,8 +62,8 @@
     "ctl_ramp_rate_7d": 2.3
   },
   "layer3_monthly": {
-    "ef_28d_avg": 1.12,
-    "peak_np_28d": 181.9,
+    "ef_28d_avg": 1.11,
+    "peak_np_28d": 168.6,
     "candidate_eftp_watts": null,
     "candidate_eftp_rule": "후보 자동 덮어쓰기 금지 · 표준 테스트/검증 확정 시 일괄 갱신"
   },
@@ -77,10 +77,10 @@
     "course_summary": "고성공룡나라 그란폰도 B코스 (약 118.8km / 상승 약 1,252m / 핵심 업힐 2.49km · 평균 9.4%)"
   },
   "training_balance_latest": {
-    "ctl": 29.8,
-    "atl": 39.7,
-    "tsb": -9.8,
-    "acwr": 1.33
+    "ctl": 29.1,
+    "atl": 34.4,
+    "tsb": -5.2,
+    "acwr": 1.18
   },
   "ingestion_meta": {
     "tss_standard": "Power-based TSS @ FTP 194W (EPOC activity_training_load excluded)",
