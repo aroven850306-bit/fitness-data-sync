@@ -34,7 +34,7 @@
     },
     "climb_sim_current": {
       "rider_weight_kg": 76.9,
-      "target_climb_watts": 194.0,
+      "target_climb_watts": 197.0,
       "w_per_kg": 2.52,
       "estimated_time_str": "18분 16초",
       "estimated_time_sec": 1096.2,
