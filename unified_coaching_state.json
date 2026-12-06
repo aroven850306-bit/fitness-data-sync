@@ -83,7 +83,7 @@
     "acwr": 1.31
   },
   "ingestion_meta": {
-    "tss_standard": "Power-based TSS @ FTP 194W (EPOC activity_training_load excluded)",
+    "tss_standard": "Power-based TSS @ FTP 197W (EPOC activity_training_load excluded)",
     "fit_rows": 53,
     "garmin_activity_rows": 53,
     "strava_activity_rows": 66,
