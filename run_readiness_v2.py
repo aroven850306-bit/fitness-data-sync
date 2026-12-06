@@ -112,10 +112,10 @@ def _enrich_last_ride_for_recovery(last_ride: Optional[Dict[str, Any]], ftp: flo
     np_w = _optional_float(enriched.get("NP_watts"))
     if np_w is not None and ftp > 0 and enriched.get("intensity_factor") is None:
         enriched["intensity_factor"] = round(np_w / ftp, 3)
-    if enriched.get("tss_194w") is None:
+    if enriched.get("tss_197w") is None:
         est_tss = _estimate_tss_from_fit_row(enriched, ftp)
         if est_tss is not None:
-            enriched["tss_194w"] = est_tss
+            enriched["tss_197w"] = est_tss
     if enriched.get("end_time") is None:
         d_str = _extract_day_str(enriched.get("date")) or _extract_day_str(enriched.get("file"))
         dur_min = _optional_float(enriched.get("duration_min"))
