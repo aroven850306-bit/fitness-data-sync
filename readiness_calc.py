@@ -99,7 +99,7 @@ def compute_session_recovery_context(
         if if_val is None and np_val is not None and ftp > 0:
             if_val = round(np_val / ftp, 3)
 
-        tss_val = _to_float(last_ride.get("tss_194w"))
+        tss_val = _to_float(last_ride.get("tss_197w"))
         if tss_val is None:
             tss_val = _to_float(last_ride.get("tss"))
 
