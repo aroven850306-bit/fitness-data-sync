@@ -3,7 +3,7 @@
   "generated_at_kst": "2026-12-06 17:59:51 KST",
   "as_of_date": "2026-12-06",
   "baselines": {
-    "official_ftp_watts": 194.0,
+    "official_ftp_watts": 197.0,
     "official_lthr_bpm": 147.0,
     "max_hr_bpm": 173.0,
     "target_ftp_watts": 240.0,
