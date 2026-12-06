@@ -1,7 +1,7 @@
 {
   "engine_version": "v2.7.1",
-  "generated_at_kst": "2026-12-06 23:23:51 KST",
-  "as_of_date": "2026-12-06",
+  "generated_at_kst": "2026-12-07 00:11:35 KST",
+  "as_of_date": "2026-12-07",
   "baselines": {
     "official_ftp_watts": 197.0,
     "official_lthr_bpm": 147.0,
@@ -11,17 +11,17 @@
     "weight_measured_date": "2026-12-01",
     "target_weight_kg": 72.0,
     "event_date": "2027-04-03",
-    "days_to_event": 118
+    "days_to_event": 117
   },
   "periodization_phase": {
-    "phase_name": "기초·역치 빌드업 & 1차 테스트",
+    "phase_name": "FTP 240W 1차 도약 블록",
     "low_aerobic_pct": [
-      55.0,
-      65.0
+      50.0,
+      60.0
     ],
     "high_aerobic_pct": [
-      25.0,
-      35.0
+      30.0,
+      40.0
     ],
     "anaerobic_pct": [
       10.0,
@@ -29,18 +29,18 @@
     ]
   },
   "layer1_daily": {
-    "readiness_status": "⏸ 보류 (내일 기상 후 동기화 대기)",
-    "effective_grade": "HOLD",
-    "effective_score": null,
-    "is_hold_after_workout": true,
-    "sleep_debt_3d_hours": 3.3,
-    "hrv_today": 34.0,
-    "hrv_7d_avg": 31.3,
-    "hrv_delta_pct": 8.6,
-    "rhr_today": 49.0,
-    "rhr_7d_avg": 49.6,
-    "rhr_delta_bpm": -0.6,
-    "load_focus_date": "2026-12-06",
+    "readiness_status": "B · 강도 조정 (파워 5~10% 하향 또는 세트 축소)",
+    "effective_grade": "B",
+    "effective_score": 75.6,
+    "is_hold_after_workout": false,
+    "sleep_debt_3d_hours": 9.3,
+    "hrv_today": null,
+    "hrv_7d_avg": 30.8,
+    "hrv_delta_pct": null,
+    "rhr_today": null,
+    "rhr_7d_avg": 49.5,
+    "rhr_delta_bpm": null,
+    "load_focus_date": "2026-12-07",
     "load_focus_3": {
       "low_aerobic": 948.8,
       "high_aerobic": 664.1,
@@ -54,12 +54,12 @@
     "latest_1s_summary_present": true
   },
   "layer2_weekly": {
-    "tss_7d": 294.8,
+    "tss_7d": 222.3,
     "weekly_target_tss": 260.0,
-    "tss_achievement_pct": 113.4,
-    "monotony_7d": 1.62,
-    "strain_7d": 477.6,
-    "ctl_ramp_rate_7d": 2.3
+    "tss_achievement_pct": 85.5,
+    "monotony_7d": 1.21,
+    "strain_7d": 269.0,
+    "ctl_ramp_rate_7d": 0.5
   },
   "layer3_monthly": {
     "ef_28d_avg": 1.12,
@@ -77,10 +77,10 @@
     "course_summary": "고성공룡나라 그란폰도 B코스 (약 118.8km / 상승 약 1,252m / 핵심 업힐 2.49km · 평균 9.4%)"
   },
   "training_balance_latest": {
-    "ctl": 29.3,
-    "atl": 38.3,
-    "tsb": -9.0,
-    "acwr": 1.31
+    "ctl": 28.6,
+    "atl": 33.2,
+    "tsb": -4.6,
+    "acwr": 1.16
   },
   "ingestion_meta": {
     "tss_standard": "Power-based TSS @ FTP 197W (EPOC activity_training_load excluded)",
