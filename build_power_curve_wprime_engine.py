@@ -27,7 +27,7 @@ from typing import Dict, List, Optional, Tuple
 # =============================================================================
 # 1. 공식 기준치 및 고성공룡나라 핵심 업힐 코스 상수
 # =============================================================================
-OFFICIAL_FTP_WATTS = 194.0
+OFFICIAL_FTP_WATTS = 197.0
 TARGET_FTP_WATTS = 240.0
 CURRENT_WEIGHT_KG = 76.9
 TARGET_WEIGHT_KG = 72.0
