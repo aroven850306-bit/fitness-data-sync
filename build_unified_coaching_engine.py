@@ -101,7 +101,7 @@ def _compute_tss(
     fallback_power_tss: Optional[float] = None,
 ) -> float:
     """
-    공식 FTP(194W) 기준 파워 TSS 단일 산출 함수:
+    공식 FTP(197W) 기준 파워 TSS 단일 산출 함수:
     1) 유효한 운동시간(초)과 NP가 있으면 표준 공식((sec * NP * IF) / (FTP * 3600) * 100)으로 계산
     2) NP가 없을 때만 파워 기반 TSS 컬럼(training_stress_score_TSS) 폴백 사용 (EPOC 부하 배제)
     """
@@ -183,12 +183,12 @@ def build_unified_sessions(ftp: float) -> Tuple[pd.DataFrame, Dict[str, Any]]:
 
     records: List[Dict[str, Any]] = []
 
-    # 1순위: fit_analysis_report.csv (1초 원본 FIT 정밀 NP/시간 기반 공식 FTP 194W TSS)
+    # 1순위: fit_analysis_report.csv (1초 원본 FIT 정밀 NP/시간 기반 공식 FTP 197W TSS)
     if not fit_df.empty:
         c_date = _pick_col(fit_df, ["date", "start_date", "activity_date", "timestamp", "file"])
         c_dur = _pick_col(fit_df, ["duration_min", "duration_sec", "moving_time_sec", "elapsed_sec", "duration"])
         c_np = _pick_col(fit_df, ["NP_watts", "normalized_power", "np", "avg_power", "power"])
-        c_tss = _pick_col(fit_df, ["tss_194w", "training_stress_score_TSS", "tss", "training_stress_score"])
+        c_tss = _pick_col(fit_df, ["tss_197w", "training_stress_score_TSS", "tss", "training_stress_score"])
         c_hr = _pick_col(fit_df, ["avg_hr", "average_heart_rate", "hr"])
         c_dec = _pick_col(fit_df, ["aerobic_decoupling_pct", "decoupling_pct", "pw_hr"])
         for _, row in fit_df.iterrows():
@@ -664,7 +664,7 @@ def build_summary_text(state: Dict[str, Any]) -> str:
     lines = [
         f"[통합 코칭 분석 요약 | {state['generated_at_kst']} | 기준 FTP {int(b['official_ftp_watts'])}W · LTHR {int(b['official_lthr_bpm'])}bpm · HRmax {int(b['max_hr_bpm'])}bpm]",
         f"- 주기화 단계: {phase['phase_name']} (D-{b['days_to_event']}, 대회일 {b['event_date']})",
-        f"- 트레이닝 밸런스(194W 파워 TSS 단일 기준): CTL {_fmt_num(tb['ctl'])} | ATL {_fmt_num(tb['atl'])} | TSB {_fmt_num(tb['tsb'])} | ACWR {_fmt_num(tb['acwr'], '', 2)}",
+        f"- 트레이닝 밸런스(197W 파워 TSS 단일 기준): CTL {_fmt_num(tb['ctl'])} | ATL {_fmt_num(tb['atl'])} | TSB {_fmt_num(tb['tsb'])} | ACWR {_fmt_num(tb['acwr'], '', 2)}",
         f"- [1계층·일간] 준비도: {l1['readiness_status']} | 3일 수면부채: {_fmt_num(l1['sleep_debt_3d_hours'], 'h')} | HRV: {_fmt_num(l1['hrv_today'], 'ms', 0)} (7일대비 {_fmt_num(l1['hrv_delta_pct'], '%')}) | RHR: {_fmt_num(l1['rhr_today'], 'bpm', 0)} (7일대비 {_fmt_num(l1['rhr_delta_bpm'], 'bpm')})",
         f"- [부하 포커스 3종({l1['load_focus_date']})]: 저유산소 {_fmt_num(lf['low_aerobic'], '', 0)} ({_fmt_num(ratios['low_aerobic_pct'], '%')}) | 고유산소 {_fmt_num(lf['high_aerobic'], '', 0)} ({_fmt_num(ratios['high_aerobic_pct'], '%')}) | 무산소 {_fmt_num(lf['anaerobic'], '', 0)} ({_fmt_num(ratios['anaerobic_pct'], '%')})",
         f"- [2계층·주간] 7일 TSS: {_fmt_num(l2['tss_7d'])} / {_fmt_num(l2['weekly_target_tss'])} ({_fmt_num(l2['tss_achievement_pct'], '%')}) | Monotony: {_fmt_num(l2['monotony_7d'], '', 2)} | Strain: {_fmt_num(l2['strain_7d'])} | CTL 7일변화: {_fmt_num(l2['ctl_ramp_rate_7d'])}",
