@@ -185,7 +185,7 @@ def _fetch_garmin_daily_weights(
 def _load_performance_baseline() -> Tuple[float, float, float]:
     """
     기준 성능값(FTP, LTHR, HRmax)을 로드합니다.
-    우선순위: 환경변수(FTP_WATTS/LTHR_BPM/MAX_HR) -> performance_baseline.json -> 공식 확정 기본값(194W, 147bpm, 173bpm)
+    우선순위: 환경변수(FTP_WATTS/LTHR_BPM/MAX_HR) -> performance_baseline.json -> 공식 확정 기본값(197W, 147bpm, 173bpm)
     """
     ftp_val: Optional[float] = None
     lthr_val: Optional[float] = None
@@ -214,13 +214,13 @@ def _load_performance_baseline() -> Tuple[float, float, float]:
     env_lthr = os.getenv("LTHR_BPM", "").strip()
     env_max_hr = os.getenv("MAX_HR", "").strip()
 
-    resolved_ftp = float(env_ftp) if env_ftp else (ftp_val if ftp_val is not None else 194.0)
+    resolved_ftp = float(env_ftp) if env_ftp else (ftp_val if ftp_val is not None else 197.0)
     resolved_lthr = float(env_lthr) if env_lthr else (lthr_val if lthr_val is not None else 147.0)
     resolved_max_hr = float(env_max_hr) if env_max_hr else (max_hr_val if max_hr_val is not None else 173.0)
     return resolved_ftp, resolved_lthr, resolved_max_hr
 
 
-# 공식 확정 기준치 자동 연동 (194W / 147bpm / 173bpm 기본값, 환경변수 및 baseline JSON 우선 반영)
+# 공식 확정 기준치 자동 연동 (197W / 147bpm / 173bpm 기본값, 환경변수 및 baseline JSON 우선 반영)
 FTP_WATTS, LTHR_BPM, MAX_HR_BPM = _load_performance_baseline()
 WELLNESS_DAYS = int(os.getenv("WELLNESS_DAYS", "30"))
 ACTIVITY_LIMIT = int(os.getenv("ACTIVITY_LIMIT", "100"))
