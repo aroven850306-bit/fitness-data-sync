@@ -36,7 +36,7 @@ OUT_CSV = ROOT_DIR / "latest_ride_1s_summary.csv"
 def _load_env_baseline() -> Tuple[float, float, float]:
     """
     환경변수(FTP_WATTS, LTHR_BPM, MAX_HR)에서 기준값을 읽고,
-    없으면 공식 확정 기준값(194W, LTHR 147 bpm, HRmax 173 bpm)을 반환한다.
+    없으면 공식 확정 기준값(197W, LTHR 147 bpm, HRmax 173 bpm)을 반환한다.
     """
     default_ftp = 197.0
     default_lthr = 147.0
@@ -667,7 +667,7 @@ def build_summary(
         "norm_power_NP": np_power,
         "vi": vi,
         "intensity_factor": intensity_factor,
-        "tss_194w": tss,
+        "tss_197w": tss,
         "work_kj": work_kj,
         "zero_power_pct": zero_pct,
         "mmp_5s": mmp_5s,
