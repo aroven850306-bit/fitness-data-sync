@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 전체 FIT 파일 일괄 분석기 (fit_analysis_report.csv 생성)
-- 공식 FTP(기본 194W) 기준 Coggan 파워 7존(Z1~Z7) 체류 시간(분) 산출
+- 공식 FTP(기본 197W) 기준 Coggan 파워 7존(Z1~Z7) 체류 시간(분) 산출
 - 공식 LTHR(기본 147 bpm) 기준 Joe Friel 심박 5존(HRZ1~HRZ5) 체류 시간(분) 산출
 - 기존 5존 컬럼과 호환되면서 Z6_anaerobic_min, Z7_neuromuscular_min 및 HRZ1~HRZ5 컬럼 추가
 """
@@ -20,7 +20,7 @@ DATA_DIR = Path(os.getenv("FITNESS_DATA_DIR", "."))
 FIT_DIR = DATA_DIR / "fit_files"
 OUT_CSV = DATA_DIR / "fit_analysis_report.csv"
 
-FTP_WATTS = float(os.getenv("FTP_WATTS", "194"))
+FTP_WATTS = float(os.getenv("FTP_WATTS", "197"))
 LTHR_BPM = float(os.getenv("LTHR_BPM", "147"))
 
 
