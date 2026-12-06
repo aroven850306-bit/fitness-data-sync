@@ -100,7 +100,7 @@ jobs:
           STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
           STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
 
-          FTP_WATTS: ${{ vars.FTP_WATTS || '194' }}
+          FTP_WATTS: ${{ vars.FTP_WATTS || '197' }}
           LTHR_BPM: ${{ vars.LTHR_BPM || '147' }}
           MAX_HR: ${{ vars.MAX_HR || '173' }}
 
@@ -114,7 +114,7 @@ jobs:
       # 5. FIT 파일 1초 정밀 분석 및 블록 요약 생성
       - name: 5. FIT 파일 1초 정밀 분석 및 블록 요약 생성
         env:
-          FTP_WATTS: ${{ vars.FTP_WATTS || '194' }}
+          FTP_WATTS: ${{ vars.FTP_WATTS || '197' }}
           LTHR_BPM: ${{ vars.LTHR_BPM || '147' }}
           MAX_HR: ${{ vars.MAX_HR || '173' }}
           TZ: Asia/Seoul
@@ -134,7 +134,7 @@ jobs:
       # 6. 통합 코칭 분석 엔진 실행
       - name: 6. 통합 코칭 분석 엔진 실행
         env:
-          FTP_WATTS: ${{ vars.FTP_WATTS || '194' }}
+          FTP_WATTS: ${{ vars.FTP_WATTS || '197' }}
           LTHR_BPM: ${{ vars.LTHR_BPM || '147' }}
           MAX_HR: ${{ vars.MAX_HR || '173' }}
           TZ: Asia/Seoul
@@ -148,7 +148,7 @@ jobs:
       # 6-1. 확장 코칭 분석 3대 엔진 실행
       - name: 6-1. 확장 코칭 분석 3대 엔진 실행
         env:
-          FTP_WATTS: ${{ vars.FTP_WATTS || '194' }}
+          FTP_WATTS: ${{ vars.FTP_WATTS || '197' }}
           LTHR_BPM: ${{ vars.LTHR_BPM || '147' }}
           MAX_HR: ${{ vars.MAX_HR || '173' }}
           TZ: Asia/Seoul
