@@ -404,7 +404,7 @@ if __name__ == "__main__":
     </workout>
 </workout_file>
 """
-    parsed_plan = parse_zwo_to_blocks(SAMPLE_ZWO_WED, ftp_watts=194.0)
+    parsed_plan = parse_zwo_to_blocks(SAMPLE_ZWO_WED, ftp_watts=197.0)
     # 12/02 실제 주행 데이터 근사 시뮬레이션 (워밍업 105W, 메인 #1~3 약 190W, 회복 103W, 쿨다운 101W)
     simulated_actual = [w if w is not None else 100.0 for w in parsed_plan["target_1s_watts"]]
     report = score_workout_compliance(parsed_plan, simulated_actual)
