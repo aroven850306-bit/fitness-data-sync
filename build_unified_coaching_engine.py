@@ -3,7 +3,7 @@
 통합 사이클링 코칭 분석 엔진 (일·주·월·대회 전 4계층 판단 + 가민 최신 체중 자동 연동)
 - 7종 데이터 자산(fit_analysis_report.csv, garmin_activities.csv, strava_activities.csv,
   strava_segments.csv, latest_ride_1s_summary.txt, garmin_health.csv, readiness_v2_summary.csv) 통합
-- 단일 원천 정규화: 가민 EPOC 부하(activity_training_load) 배제 및 공식 FTP 194W 파워 기반 TSS 단일 열 사용
+- 단일 원천 정규화: 가민 EPOC 부하(activity_training_load) 배제 및 공식 FTP 197W 파워 기반 TSS 단일 열 사용
 - 가민 커넥트 최신 체중(weight_kg) 자동 반영: 일별 시계열(weight_kg) 및 W/kg, 감량 잔여량 실시간 계산
 - 일·주·월·대회 전 4계층 코칭 지표 산출 후 산출물 저장:
   1) unified_daily_metrics.csv
@@ -30,7 +30,7 @@ KST = ZoneInfo("Asia/Seoul")
 DATA_DIR = Path(os.getenv("FITNESS_DATA_DIR", "."))
 
 # 고정 기준치 및 폴백 체중
-DEFAULT_FTP = 194.0
+DEFAULT_FTP = 197.0
 DEFAULT_LTHR = 147.0
 DEFAULT_MAX_HR = 173.0
 TARGET_FTP = 240.0
