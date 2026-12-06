@@ -2,7 +2,7 @@
 """
 직전 라이딩 1초 FIT 시계열 기반 워크아웃 블록 자동 감지 및 요약 생성기
 - ① 자동 블록 감지(30초 롤링 파워/케이던스 변화점 + 지속 시간 기반 Warmup / Work / Recovery / Cooldown 분할)
-- 공식 FTP 기준값(기본 194W) 및 LTHR 기준값(기본 147 bpm, HRmax 173 bpm) 기반 파워·심박 5존(Z1~Z5) 통일 산출
+- 공식 FTP 기준값(기본 197W) 및 LTHR 기준값(기본 147 bpm, HRmax 173 bpm) 기반 파워·심박 5존(Z1~Z5) 통일 산출
 - 후보 eFTP(> 공식 FTP) 또는 후보 eLTHR(> 공식 LTHR, IF >= 0.85) 감지 시 업데이트 권고 및 수정 대상 파일·코드 안내 생성
 - 스프레드시트 첫 줄 #ERROR! 예방을 위한 순수 텍스트 summary_line 정화 및 quoting=csv.QUOTE_ALL CSV 저장
 - latest_ride_1s_summary.txt 및 latest_ride_1s_summary.csv 생성
