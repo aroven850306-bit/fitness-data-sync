@@ -38,7 +38,7 @@ def _load_env_baseline() -> Tuple[float, float, float]:
     환경변수(FTP_WATTS, LTHR_BPM, MAX_HR)에서 기준값을 읽고,
     없으면 공식 확정 기준값(194W, LTHR 147 bpm, HRmax 173 bpm)을 반환한다.
     """
-    default_ftp = 194.0
+    default_ftp = 197.0
     default_lthr = 147.0
     default_max_hr = 173.0
 
