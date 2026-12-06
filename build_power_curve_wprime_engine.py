@@ -202,10 +202,10 @@ if __name__ == "__main__":
     cp_90 = profile["model_90d"]["cp_watts"] or 189.2
     wp_90 = profile["model_90d"]["w_prime_kj"] or 17.43
 
-    # 시나리오 A: 현재 스펙 (76.9kg, 역치 194W 등판)
+    # 시나리오 A: 현재 스펙 (76.9kg, 역치 197W 등판)
     sim_current = simulate_goseong_climb(
         rider_weight_kg=76.9,
-        target_climb_watts=194.0,
+        target_climb_watts=197.0,
         cp_watts=cp_90,
         w_prime_kj=wp_90,
     )
@@ -232,5 +232,5 @@ if __name__ == "__main__":
         json.dump(output_payload, f, ensure_ascii=False, indent=2)
 
     print(f"✅ [엔진 #2 완료] 최근 90일 추정 CP: {cp_90}W | W' 배터리: {wp_90}kJ")
-    print(f"   현재 스펙(194W @ 76.9kg) 9.4% 업힐 예상: {sim_current['estimated_time_str']} (W' 잔량 {sim_current['w_prime_remaining_pct']}%)")
+    print(f"   현재 스펙(197W @ 76.9kg) 9.4% 업힐 예상: {sim_current['estimated_time_str']} (W' 잔량 {sim_current['w_prime_remaining_pct']}%)")
     print(f"   목표 스펙(220W @ 72.0kg) 9.4% 업힐 예상: {sim_target['estimated_time_str']} (단축 {output_payload['time_saved_sec']}초)")
