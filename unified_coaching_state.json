@@ -1,6 +1,6 @@
 {
   "engine_version": "v2.7.1",
-  "generated_at_kst": "2026-12-06 17:59:51 KST",
+  "generated_at_kst": "2026-12-06 18:48:46 KST",
   "as_of_date": "2026-12-06",
   "baselines": {
     "official_ftp_watts": 197.0,
@@ -54,12 +54,12 @@
     "latest_1s_summary_present": true
   },
   "layer2_weekly": {
-    "tss_7d": 304.1,
+    "tss_7d": 294.8,
     "weekly_target_tss": 260.0,
-    "tss_achievement_pct": 117.0,
+    "tss_achievement_pct": 113.4,
     "monotony_7d": 1.62,
-    "strain_7d": 492.6,
-    "ctl_ramp_rate_7d": 2.4
+    "strain_7d": 477.6,
+    "ctl_ramp_rate_7d": 2.3
   },
   "layer3_monthly": {
     "ef_28d_avg": 1.12,
@@ -71,15 +71,15 @@
     "current_weight_kg": 76.9,
     "weight_measured_date": "2026-12-01",
     "weight_to_lose_kg": 4.9,
-    "current_wkg": 2.52,
+    "current_wkg": 2.56,
     "target_wkg": 3.33,
-    "ftp_progress_pct": 80.8,
+    "ftp_progress_pct": 82.1,
     "course_summary": "고성공룡나라 그란폰도 B코스 (약 118.8km / 상승 약 1,252m / 핵심 업힐 2.49km · 평균 9.4%)"
   },
   "training_balance_latest": {
-    "ctl": 30.2,
-    "atl": 39.5,
-    "tsb": -9.3,
+    "ctl": 29.3,
+    "atl": 38.3,
+    "tsb": -9.0,
     "acwr": 1.31
   },
   "ingestion_meta": {

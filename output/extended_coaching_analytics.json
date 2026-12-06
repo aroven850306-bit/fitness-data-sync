@@ -1,6 +1,6 @@
 {
   "schema_version": "v4.4-extended",
-  "generated_at_kst": "2026-12-06 17:59:51 KST",
+  "generated_at_kst": "2026-12-06 18:48:46 KST",
   "as_of_date": "2026-12-03",
   "engine_1_workout_compliance": {
     "status": "READY_FOR_SYNC",
@@ -35,13 +35,13 @@
     "climb_sim_current": {
       "rider_weight_kg": 76.9,
       "target_climb_watts": 197.0,
-      "w_per_kg": 2.52,
-      "estimated_time_str": "18분 16초",
-      "estimated_time_sec": 1096.2,
-      "avg_speed_kmh": 8.2,
-      "vam_m_per_h": 769.0,
-      "w_prime_used_kj": 5.26,
-      "w_prime_remaining_pct": 69.8,
+      "w_per_kg": 2.56,
+      "estimated_time_str": "17분 60초",
+      "estimated_time_sec": 1079.9,
+      "avg_speed_kmh": 8.3,
+      "vam_m_per_h": 780.0,
+      "w_prime_used_kj": 8.42,
+      "w_prime_remaining_pct": 51.7,
       "bonk_warning": false
     },
     "climb_sim_target": {
@@ -56,7 +56,7 @@
       "w_prime_remaining_pct": 100.0,
       "bonk_warning": false
     },
-    "time_saved_sec": 178.7
+    "time_saved_sec": 162.4
   },
   "engine_3_pedaling_biomechanics": {
     "half_split_fatigue": {

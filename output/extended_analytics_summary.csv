@@ -2,7 +2,7 @@
 compliance,score,94.2,S · 완벽 수행
 power_wprime,cp_90d_watts,189.2,W
 power_wprime,w_prime_90d_kj,17.43,kJ
-climb_sim,current_time,18분 16초,W' 잔량 69.8%
-climb_sim,target_time,15분 18초,단축 178.7초
+climb_sim,current_time,17분 60초,W' 잔량 51.7%
+climb_sim,target_time,15분 18초,단축 162.4초
 biomechanics,optimal_cadence,표준 스윗스팟 회전 (85 ~ 94 rpm),최적 효율 대역
 biomechanics,fatigue_diagnosis,전반부 대비 후반부 좌우 밸런스(+0.8%p)와 페달 부드러움(-0.8%p)이 안정적으로 유지되었습니다.,전후반 비교
