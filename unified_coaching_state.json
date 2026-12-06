@@ -1,6 +1,6 @@
 {
   "engine_version": "v2.7.1",
-  "generated_at_kst": "2026-12-06 09:59:35 KST",
+  "generated_at_kst": "2026-12-06 11:23:55 KST",
   "as_of_date": "2026-12-06",
   "baselines": {
     "official_ftp_watts": 194.0,
@@ -40,15 +40,15 @@
     "rhr_today": 49.0,
     "rhr_7d_avg": 49.6,
     "rhr_delta_bpm": -0.6,
-    "load_focus_date": "2026-12-05",
+    "load_focus_date": "2026-12-06",
     "load_focus_3": {
       "low_aerobic": 948.8,
-      "high_aerobic": 599.2,
-      "anaerobic": 115.7,
+      "high_aerobic": 469.6,
+      "anaerobic": 37.5,
       "ratios_pct": {
-        "low_aerobic_pct": 57.0,
-        "high_aerobic_pct": 36.0,
-        "anaerobic_pct": 7.0
+        "low_aerobic_pct": 65.2,
+        "high_aerobic_pct": 32.3,
+        "anaerobic_pct": 2.6
       }
     },
     "latest_1s_summary_present": true
