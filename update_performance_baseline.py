@@ -34,7 +34,7 @@ def default_baseline() -> Dict[str, Any]:
     return {
         "schema_version": "1.1",
         "updated_at": datetime.now().strftime("%Y-%m-%d"),
-        "official_ftp_watts": 194.0,
+        "official_ftp_watts": 197.0,
         "official_lthr_bpm": 147.0,
         "max_hr_bpm": 173,
         "target_ftp_watts": 240.0,
