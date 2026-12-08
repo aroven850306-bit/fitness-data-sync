@@ -1,0 +1,563 @@
+#!/usr/bin/env python3
+"""
+Upgraded Power Curve & FTP Estimation Engine
+--------------------------------------------
+Analyzes FIT extended session logs (`garmin_fit_extended.csv`) alongside daily
+metrics (`unified_daily_metrics.csv`) to:
+1. Track rolling Mean Maximal Power (MMP) curves across 28-day, 42-day, and Full Season windows.
+2. Evaluate 5s, 1m, 5m, and 20m power-duration strength/weakness profiles relative to Official FTP (197W).
+3. Classify sessions into 'Genuine Threshold / High-Intensity Signal' vs. 'Endurance / Recovery Ride'
+   using multi-factor physiological heuristics (IF, Z4+Z5 duration, HR response, 20m MMP proximity,
+   and aerobic decoupling).
+4. Compute an evidence-weighted FTP estimate and readiness-to-promote signal toward the 205W+ short-term
+   and 240W long-term goals.
+
+Usage:
+    python build_power_curve_ftp_engine.py \
+        --fit-csv garmin_fit_extended.csv \
+        --daily-csv unified_daily_metrics.csv \
+        --ftp 197.0 \
+        --out-json power_curve_ftp_analysis.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import os
+import re
+from dataclasses import dataclass, asdict
+from datetime import datetime, timedelta
+from typing import Any, Dict, List, Optional, Tuple
+
+
+# Official physiological baselines (SSOT defaults)
+DEFAULT_OFFICIAL_FTP = 197.0
+DEFAULT_NEXT_TARGET_FTP = 205.0
+DEFAULT_FINAL_TARGET_FTP = 240.0
+DEFAULT_LTHR_BPM = 147.0
+DEFAULT_HRMAX_BPM = 173.0
+DEFAULT_WEIGHT_KG = 76.9
+
+
+# Benchmark power-duration ratios relative to FTP for a well-rounded all-rounder/climber
+# Used to identify relative strengths and limiters across 5s, 1m, 5m, and 20m durations.
+PROFILE_BENCHMARK_RATIOS = {
+    "MMP_5s": {"label": "5초 신경근육 (Sprint/Peak)", "target_ratio": 2.65, "min_ratio": 2.20},
+    "MMP_1m": {"label": "1분 무산소 용량 (Anaerobic)", "target_ratio": 1.65, "min_ratio": 1.45},
+    "MMP_5m": {"label": "5분 최대산소섭취량 (VO2max)", "target_ratio": 1.22, "min_ratio": 1.12},
+    "MMP_20m": {"label": "20분 젖산역치 지구력 (Threshold)", "target_ratio": 1.05, "min_ratio": 1.00},
+}
+
+
+@dataclass
+class SessionRecord:
+    """Normalized representation of a single FIT extended activity."""
+    file_name: str
+    session_date: str
+    duration_min: float
+    avg_power: float
+    np_watts: float
+    max_power: float
+    mmp_5s: float
+    mmp_1m: float
+    mmp_5m: float
+    mmp_20m: float
+    est_ftp_from_20m: float
+    avg_hr: float
+    max_hr: float
+    avg_cadence: float
+    ef: float
+    aerobic_decoupling_pct: float
+    z1_min: float
+    z2_min: float
+    z3_min: float
+    z4_min: float
+    z5_min: float
+    z6_min: float
+    z7_min: float
+    hrz4_min: float
+    hrz5_min: float
+
+
+def _safe_float(val: Any, default: float = 0.0) -> float:
+    """Safely convert CSV string or numeric values to float."""
+    if val is None:
+        return default
+    s = str(val).strip()
+    if not s or s.lower() in {"nan", "none", "null", "na"}:
+        return default
+    try:
+        num = float(s)
+        return default if math.isnan(num) or math.isinf(num) else num
+    except ValueError:
+        return default
+
+
+def _extract_date_from_filename(file_name: str) -> str:
+    """Extract YYYY-MM-DD date prefix from FIT file name."""
+    match = re.search(r"(\d{4}-\d{2}-\d{2})", file_name or "")
+    return match.group(1) if match else "1970-01-01"
+
+
+def load_fit_sessions(csv_path: str) -> List[SessionRecord]:
+    """Load and parse FIT extended metrics from CSV."""
+    if not os.path.exists(csv_path):
+        raise FileNotFoundError(f"FIT extended CSV not found: {csv_path}")
+
+    sessions: List[SessionRecord] = []
+    with open(csv_path, "r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            fname = (row.get("file") or "").strip()
+            s_date = _extract_date_from_filename(fname)
+            mmp_20m = _safe_float(row.get("MMP_20m"))
+            est_20m = _safe_float(row.get("est_FTP_from_20m"), round(mmp_20m * 0.95, 1))
+
+            sessions.append(
+                SessionRecord(
+                    file_name=fname,
+                    session_date=s_date,
+                    duration_min=_safe_float(row.get("duration_min")),
+                    avg_power=_safe_float(row.get("avg_power")),
+                    np_watts=_safe_float(row.get("NP_watts")),
+                    max_power=_safe_float(row.get("max_power")),
+                    mmp_5s=_safe_float(row.get("MMP_5s")),
+                    mmp_1m=_safe_float(row.get("MMP_1m")),
+                    mmp_5m=_safe_float(row.get("MMP_5m")),
+                    mmp_20m=mmp_20m,
+                    est_ftp_from_20m=est_20m,
+                    avg_hr=_safe_float(row.get("avg_hr")),
+                    max_hr=_safe_float(row.get("max_hr")),
+                    avg_cadence=_safe_float(row.get("avg_cadence")),
+                    ef=_safe_float(row.get("efficiency_factor_EF")),
+                    aerobic_decoupling_pct=_safe_float(row.get("aerobic_decoupling_pct")),
+                    z1_min=_safe_float(row.get("Z1_recovery_min")),
+                    z2_min=_safe_float(row.get("Z2_endurance_min")),
+                    z3_min=_safe_float(row.get("Z3_tempo_min")),
+                    z4_min=_safe_float(row.get("Z4_threshold_min")),
+                    z5_min=_safe_float(row.get("Z5_vo2max_min")),
+                    z6_min=_safe_float(row.get("Z6_anaerobic_min")),
+                    z7_min=_safe_float(row.get("Z7_neuromuscular_min")),
+                    hrz4_min=_safe_float(row.get("HRZ4_threshold_min")),
+                    hrz5_min=_safe_float(row.get("HRZ5_vo2max_min")),
+                )
+            )
+
+    # Sort chronologically ascending
+    sessions.sort(key=lambda x: (x.session_date, x.file_name))
+    return sessions
+
+
+def load_latest_weight(daily_csv_path: str, fallback_weight: float = DEFAULT_WEIGHT_KG) -> float:
+    """Retrieve the most recent non-empty body weight from unified_daily_metrics.csv."""
+    if not daily_csv_path or not os.path.exists(daily_csv_path):
+        return fallback_weight
+
+    latest_w = fallback_weight
+    with open(daily_csv_path, "r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            w = _safe_float(row.get("weight_kg"), 0.0)
+            if w > 30.0:
+                latest_w = w
+    return latest_w
+
+
+def classify_session_intent(
+    session: SessionRecord,
+    official_ftp: float = DEFAULT_OFFICIAL_FTP,
+    lthr_bpm: float = DEFAULT_LTHR_BPM,
+) -> Dict[str, Any]:
+    """
+    Distinguish 'Genuine Threshold / High-Intensity Signal' from 'Endurance / Recovery Ride'.
+
+    Logic & Criteria:
+    - Intensity Factor (IF) = NP / official_ftp
+    - High-intensity time = Z4 + Z5 + Z6 + Z7 minutes
+    - 20m MMP proximity = MMP_20m / official_ftp (e.g., 206.8W / 197W = 1.050 -> true threshold effort)
+    - HR stimulus = avg_hr / lthr_bpm and time in HRZ4 + HRZ5
+    - Decoupling context = negative or low decoupling (< 5%) on steady Z2 rides indicates
+      strong aerobic durability rather than threshold failure.
+    """
+    intensity_factor = round(session.np_watts / official_ftp, 3) if official_ftp > 0 else 0.0
+    mmp20_ratio = round(session.mmp_20m / official_ftp, 3) if official_ftp > 0 else 0.0
+    z4_plus_min = round(session.z4_min + session.z5_min + session.z6_min + session.z7_min, 1)
+    hr_z4_plus_min = round(session.hrz4_min + session.hrz5_min, 1)
+    hr_ratio = round(session.avg_hr / lthr_bpm, 3) if lthr_bpm > 0 and session.avg_hr > 0 else 0.0
+
+    # Score threshold signal likelihood (0 to 100)
+    signal_score = 0.0
+    reasons: List[str] = []
+
+    if mmp20_ratio >= 1.00:
+        signal_score += 40.0
+        reasons.append(f"20분 MMP({session.mmp_20m:.1f}W)가 공식 FTP({official_ftp:.0f}W)의 {mmp20_ratio*100:.1f}% 도달")
+    elif mmp20_ratio >= 0.92:
+        signal_score += 25.0
+        reasons.append(f"20분 MMP({session.mmp_20m:.1f}W)가 스윗스팟~역치 상단({mmp20_ratio*100:.1f}%) 형성")
+
+    if intensity_factor >= 0.88:
+        signal_score += 25.0
+        reasons.append(f"높은 전체 강도계수(IF {intensity_factor:.2f}, NP {session.np_watts:.1f}W)")
+    elif intensity_factor >= 0.78:
+        signal_score += 12.0
+
+    if z4_plus_min >= 15.0:
+        signal_score += 20.0
+        reasons.append(f"Z4 이상 고강도 누적 {z4_plus_min:.1f}분 확보")
+    elif z4_plus_min >= 8.0:
+        signal_score += 10.0
+
+    if hr_ratio >= 0.90 or hr_z4_plus_min >= 15.0:
+        signal_score += 15.0
+        reasons.append(f"심박 역치 자극 충족(평균 {session.avg_hr:.1f}bpm, HR Z4+ {hr_z4_plus_min:.1f}분)")
+
+    # Determine final category & FTP validity weight
+    if signal_score >= 65.0:
+        session_type = "GENUINE_THRESHOLD_SIGNAL"
+        label_ko = "실질적 임계치/고강도 신호 (Threshold/VO2 Signal)"
+        ftp_signal_weight = 1.0
+    elif signal_score >= 35.0:
+        session_type = "TEMPO_SWEETSPOT_MIXED"
+        label_ko = "템포/스윗스팟 혼합 주행 (Tempo/SS)"
+        ftp_signal_weight = 0.45
+    else:
+        if intensity_factor <= 0.65 and z4_plus_min < 2.0:
+            session_type = "ENDURANCE_RECOVERY_RIDE"
+            label_ko = "지구력/회복 주행 (Endurance/Recovery)"
+        else:
+            session_type = "GENERAL_AEROBIC_RIDE"
+            label_ko = "일반 유산소 주행 (General Aerobic)"
+        ftp_signal_weight = 0.0
+
+        # Add aerobic quality note for low-intensity rides
+        if session.aerobic_decoupling_pct <= 3.0 and session.duration_min >= 45.0:
+            reasons.append(
+                f"낮은 심박 드리프트(디커플링 {session.aerobic_decoupling_pct:.2f}%, EF {session.ef:.2f})로 유산소 내구성 양호"
+            )
+        else:
+            reasons.append(
+                f"저강도 중심(IF {intensity_factor:.2f}, Z4+ {z4_plus_min:.1f}분)으로 최대 임계치 추정에서 제외"
+            )
+
+    return {
+        "session_date": session.session_date,
+        "file_name": session.file_name,
+        "session_type": session_type,
+        "label_ko": label_ko,
+        "signal_score": round(signal_score, 1),
+        "ftp_signal_weight": ftp_signal_weight,
+        "metrics": {
+            "duration_min": session.duration_min,
+            "avg_power": session.avg_power,
+            "np_watts": session.np_watts,
+            "intensity_factor": intensity_factor,
+            "mmp_20m": session.mmp_20m,
+            "est_ftp_from_20m": session.est_ftp_from_20m,
+            "avg_hr": session.avg_hr,
+            "ef": session.ef,
+            "aerobic_decoupling_pct": session.aerobic_decoupling_pct,
+            "z4_plus_min": z4_plus_min,
+        },
+        "reasons": reasons,
+    }
+
+
+def compute_window_mmp_curve(
+    sessions: List[SessionRecord],
+    reference_date: datetime,
+    window_days: Optional[int],
+    official_ftp: float,
+    weight_kg: float,
+) -> Dict[str, Any]:
+    """
+    Compute best MMP values (5s, 1m, 5m, 20m) and dates achieved within a time window.
+    If window_days is None, evaluates the full season.
+    """
+    filtered: List[SessionRecord] = []
+    for s in sessions:
+        try:
+            dt = datetime.strptime(s.session_date, "%Y-%m-%d")
+        except ValueError:
+            continue
+        if dt > reference_date:
+            continue
+        if window_days is None or (reference_date - dt).days <= window_days:
+            filtered.append(s)
+
+    durations = [
+        ("MMP_5s", "mmp_5s"),
+        ("MMP_1m", "mmp_1m"),
+        ("MMP_5m", "mmp_5m"),
+        ("MMP_20m", "mmp_20m"),
+    ]
+
+    peaks: Dict[str, Any] = {}
+    for key, attr in durations:
+        best_val = 0.0
+        best_date = None
+        best_file = None
+        for s in filtered:
+            val = getattr(s, attr, 0.0)
+            if val > best_val:
+                best_val = val
+                best_date = s.session_date
+                best_file = s.file_name
+
+        ratio_to_ftp = round(best_val / official_ftp, 3) if official_ftp > 0 else 0.0
+        w_per_kg = round(best_val / weight_kg, 2) if weight_kg > 0 else 0.0
+        peaks[key] = {
+            "watts": round(best_val, 1),
+            "w_per_kg": w_per_kg,
+            "ratio_to_ftp": ratio_to_ftp,
+            "achieved_date": best_date,
+            "source_file": best_file,
+        }
+
+    best_20m = peaks["MMP_20m"]["watts"]
+    est_ftp_95 = round(best_20m * 0.95, 1) if best_20m > 0 else 0.0
+
+    return {
+        "window_label": "Full Season" if window_days is None else f"Last {window_days} Days",
+        "window_days": window_days,
+        "session_count": len(filtered),
+        "peaks": peaks,
+        "est_ftp_from_best_20m": est_ftp_95,
+    }
+
+
+def analyze_strength_weakness_profile(
+    curve_42d: Dict[str, Any],
+    curve_season: Dict[str, Any],
+    official_ftp: float,
+) -> Dict[str, Any]:
+    """
+    Evaluate rider phenotype (Sprinter / Pursuiter / Time-Trialist / All-Rounder)
+    and identify relative strengths & limiters across 5s, 1m, 5m, and 20m durations.
+    """
+    profile_items: List[Dict[str, Any]] = []
+
+    for key, bench in PROFILE_BENCHMARK_RATIOS.items():
+        w_42d = curve_42d["peaks"][key]["watts"]
+        w_season = curve_season["peaks"][key]["watts"]
+        ratio_42d = curve_42d["peaks"][key]["ratio_to_ftp"]
+        retention_pct = round((w_42d / w_season) * 100.0, 1) if w_season > 0 else 0.0
+
+        # Normalized index against benchmark target ratio (100 = meets target benchmark)
+        index_score = round((ratio_42d / bench["target_ratio"]) * 100.0, 1) if bench["target_ratio"] > 0 else 0.0
+
+        if index_score >= 100.0:
+            status = "STRENGTH"
+            status_ko = "강점 영역"
+        elif index_score >= 92.0:
+            status = "BALANCED"
+            status_ko = "적정/균형 영역"
+        else:
+            status = "LIMITER"
+            status_ko = "보완 필요 (약점 영역)"
+
+        profile_items.append(
+            {
+                "duration_key": key,
+                "label": bench["label"],
+                "recent_42d_watts": w_42d,
+                "season_best_watts": w_season,
+                "season_retention_pct": retention_pct,
+                "ratio_to_ftp": ratio_42d,
+                "benchmark_target_ratio": bench["target_ratio"],
+                "profile_index": index_score,
+                "status": status,
+                "status_ko": status_ko,
+            }
+        )
+
+    sorted_by_index = sorted(profile_items, key=lambda x: x["profile_index"], reverse=True)
+    primary_strength = sorted_by_index[0]
+    primary_limiter = sorted_by_index[-1]
+
+    # Determine rider phenotype summary
+    if primary_strength["duration_key"] in {"MMP_5s", "MMP_1m"} and primary_limiter["duration_key"] == "MMP_20m":
+        phenotype = "무산소/단기 파워 우위형 (역치 지속력 보강 필요)"
+    elif primary_strength["duration_key"] in {"MMP_5m", "MMP_20m"}:
+        phenotype = "유산소/역치 지속형 (그란폰도·장거리 업힐 적합)"
+    else:
+        phenotype = "균형 올라운더형 (All-Rounder)"
+
+    return {
+        "official_ftp_reference": official_ftp,
+        "rider_phenotype": phenotype,
+        "primary_strength": primary_strength["label"],
+        "primary_limiter": primary_limiter["label"],
+        "durations": profile_items,
+    }
+
+
+def estimate_effective_ftp(
+    classified_sessions: List[Dict[str, Any]],
+    reference_date: datetime,
+    official_ftp: float = DEFAULT_OFFICIAL_FTP,
+    next_target_ftp: float = DEFAULT_NEXT_TARGET_FTP,
+    final_target_ftp: float = DEFAULT_FINAL_TARGET_FTP,
+) -> Dict[str, Any]:
+    """
+    Compute an evidence-weighted FTP estimate using only genuine threshold/high-intensity
+    sessions within the last 42 days (applying time-decay weighting).
+    """
+    valid_signals: List[Tuple[float, float, Dict[str, Any]]] = []
+
+    for item in classified_sessions:
+        weight_type = item["ftp_signal_weight"]
+        if weight_type <= 0.0:
+            continue
+        try:
+            dt = datetime.strptime(item["session_date"], "%Y-%m-%d")
+        except ValueError:
+            continue
+
+        age_days = (reference_date - dt).days
+        if age_days < 0 or age_days > 42:
+            continue
+
+        est_ftp = item["metrics"]["est_ftp_from_20m"]
+        if est_ftp <= 0:
+            continue
+
+        # Exponential recency decay (half-life ~21 days) * session signal weight
+        recency_weight = math.exp(-age_days / 30.0)
+        total_weight = weight_type * recency_weight
+        valid_signals.append((est_ftp, total_weight, item))
+
+    if valid_signals:
+        weighted_sum = sum(est * w for est, w, _ in valid_signals)
+        weight_total = sum(w for _, w, _ in valid_signals)
+        model_estimated_ftp = round(weighted_sum / weight_total, 1)
+        peak_recent_est = round(max(est for est, _, _ in valid_signals), 1)
+    else:
+        model_estimated_ftp = official_ftp
+        peak_recent_est = official_ftp
+
+    delta_vs_official = round(peak_recent_est - official_ftp, 1)
+    achievement_pct = round((official_ftp / final_target_ftp) * 100.0, 1)
+    gap_to_next_target = round(max(0.0, next_target_ftp - official_ftp), 1)
+
+    if peak_recent_est >= official_ftp + 4.0 and len(valid_signals) >= 2:
+        promotion_status = "READY_FOR_FTP_TEST_OR_PROMOTION"
+        coaching_note = (
+            f"최근 42일 내 유효 임계 신호 {len(valid_signals)}회 확인(최고 추정 {peak_recent_est}W). "
+            f"차기 목표 {next_target_ftp:.0f}W 승격 테스트 준비 근접."
+        )
+    else:
+        promotion_status = "MAINTAIN_AND_BUILD_THRESHOLD"
+        coaching_note = (
+            f"공식 기준 {official_ftp:.0f}W 유지 (최고 추정 {peak_recent_est}W, 차이 {delta_vs_official:+.1f}W). "
+            f"월·수·토 역치 블록 누적으로 차기 목표 {next_target_ftp:.0f}W(+{gap_to_next_target:.0f}W) 도달 추진."
+        )
+
+    return {
+        "official_ftp_watts": official_ftp,
+        "next_short_term_target_watts": next_target_ftp,
+        "final_goal_ftp_watts": final_target_ftp,
+        "goal_achievement_pct": achievement_pct,
+        "model_weighted_est_ftp_watts": model_estimated_ftp,
+        "peak_42d_est_ftp_watts": peak_recent_est,
+        "delta_peak_vs_official_watts": delta_vs_official,
+        "valid_threshold_signal_count_42d": len(valid_signals),
+        "promotion_status": promotion_status,
+        "coaching_note": coaching_note,
+    }
+
+
+def run_power_curve_ftp_engine(
+    fit_csv_path: str,
+    daily_csv_path: str,
+    official_ftp: float = DEFAULT_OFFICIAL_FTP,
+    as_of_date: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Main entry point orchestrating rolling power curves, profile analysis, and FTP estimation."""
+    sessions = load_fit_sessions(fit_csv_path)
+    if not sessions:
+        raise ValueError("No valid FIT sessions found in input CSV.")
+
+    weight_kg = load_latest_weight(daily_csv_path, DEFAULT_WEIGHT_KG)
+
+    if as_of_date:
+        ref_dt = datetime.strptime(as_of_date, "%Y-%m-%d")
+    else:
+        latest_date_str = max(s.session_date for s in sessions)
+        ref_dt = datetime.strptime(latest_date_str, "%Y-%m-%d")
+
+    # 1. Period-specific MMP curves (28d, 42d, Full Season)
+    curve_28d = compute_window_mmp_curve(sessions, ref_dt, 28, official_ftp, weight_kg)
+    curve_42d = compute_window_mmp_curve(sessions, ref_dt, 42, official_ftp, weight_kg)
+    curve_season = compute_window_mmp_curve(sessions, ref_dt, None, official_ftp, weight_kg)
+
+    # 2. Strength & weakness duration profile
+    profile_analysis = analyze_strength_weakness_profile(curve_42d, curve_season, official_ftp)
+
+    # 3. Classify all sessions (Threshold Signal vs. Endurance/Recovery)
+    classified_all = [classify_session_intent(s, official_ftp) for s in sessions]
+    recent_classified = list(reversed(classified_all[-10:]))
+
+    # 4. Evidence-weighted FTP estimation
+    ftp_estimation = estimate_effective_ftp(classified_all, ref_dt, official_ftp)
+
+    return {
+        "engine_name": "power_curve_ftp_engine_v2",
+        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "reference_date": ref_dt.strftime("%Y-%m-%d"),
+        "athlete_context": {
+            "official_ftp_watts": official_ftp,
+            "weight_kg": weight_kg,
+            "official_w_per_kg": round(official_ftp / weight_kg, 2) if weight_kg > 0 else 0.0,
+        },
+        "ftp_estimation": ftp_estimation,
+        "rolling_power_curves": {
+            "last_28d": curve_28d,
+            "last_42d": curve_42d,
+            "full_season": curve_season,
+        },
+        "strength_weakness_profile": profile_analysis,
+        "recent_session_classifications": recent_classified,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Upgraded Power Curve & FTP Estimation Engine")
+    parser.add_argument("--fit-csv", default="garmin_fit_extended.csv", help="Path to garmin_fit_extended.csv")
+    parser.add_argument("--daily-csv", default="unified_daily_metrics.csv", help="Path to unified_daily_metrics.csv")
+    parser.add_argument("--ftp", type=float, default=float(os.getenv("FTP_WATTS", DEFAULT_OFFICIAL_FTP)), help="Official FTP in Watts")
+    parser.add_argument("--as-of", default=None, help="Reference date YYYY-MM-DD (defaults to latest FIT date)")
+    parser.add_argument("--out-json", default="power_curve_ftp_analysis.json", help="Output JSON file path")
+    args = parser.parse_args()
+
+    result = run_power_curve_ftp_engine(
+        fit_csv_path=args.fit_csv,
+        daily_csv_path=args.daily_csv,
+        official_ftp=args.ftp,
+        as_of_date=args.as_of,
+    )
+
+    with open(args.out_json, "w", encoding="utf-8") as f:
+        json.dump(result, f, ensure_ascii=False, indent=2)
+
+    # Concise CLI summary output
+    ftp_info = result["ftp_estimation"]
+    prof = result["strength_weakness_profile"]
+    print(f"[Power Curve & FTP Engine v2] 기준일: {result['reference_date']} | 공식 FTP: {ftp_info['official_ftp_watts']}W")
+    print(f" - 최근 42일 최고 20분 기반 추정 FTP: {ftp_info['peak_42d_est_ftp_watts']}W (가중 추정: {ftp_info['model_weighted_est_ftp_watts']}W)")
+    print(f" - 라이더 유형: {prof['rider_phenotype']} | 강점: {prof['primary_strength']} | 보완: {prof['primary_limiter']}")
+    print(" - 최근 세션 성격 판별 (최신 3건):")
+    for item in result["recent_session_classifications"][:3]:
+        m = item["metrics"]
+        print(
+            f"   * {item['session_date']}: [{item['label_ko']}] "
+            f"NP {m['np_watts']}W (IF {m['intensity_factor']}), 20m MMP {m['mmp_20m']}W, "
+            f"디커플링 {m['aerobic_decoupling_pct']}%"
+        )
+
+
+if __name__ == "__main__":
+    main()
