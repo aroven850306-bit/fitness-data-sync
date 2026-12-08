@@ -1,4 +1,5 @@
 ﻿activity_id,date,name,type,distance_km,duration_min,elevation_gain_m,avg_power,norm_power_NP,max_power,max_20min_power,training_stress_score_TSS,intensity_factor_IF,avg_hr,max_hr,avg_cadence,left_right_balance,aerobic_training_effect,anaerobic_training_effect,vo2_max,moving_duration_min,avg_speed_kph,max_speed_kph,elevation_loss_m,calories_kcal,max_cadence,activity_training_load,moderate_intensity_min,vigorous_intensity_min
+25330691841,2026-12-08 20:30:46,실내 자전거타기,indoor_cycling,0.0,65.2,,,161.0,336.0,174.21166666666667,72.19999694824219,0.8180000185966492,128.0,156.0,88.0,,3.700000047683716,0.0,46.0,,,,,,,,,
 25320081157,2026-12-07 21:34:01,실내 자전거타기,indoor_cycling,0.0,65.3,,,119.0,241.0,129.4225,39.599998474121094,0.6050000190734863,109.0,124.0,83.0,,2.5,0.0,46.0,,,,,,,,,
 25305707835,2026-12-06 11:21:59,실내 자전거타기,indoor_cycling,0.0,50.0,,,182.0,414.0,206.82166666666666,71.0,0.9269999861717224,141.0,167.0,89.0,,4.400000095367432,1.2999999523162842,45.0,,,,,,,,,
 25287319116,2026-12-04 18:05:32,실내 자전거타기,indoor_cycling,0.0,35.1,,,106.0,279.0,107.01833333333333,17.0,0.5440000295639038,110.0,146.0,88.0,,1.7999999523162842,0.0,,,,,,,,,,
