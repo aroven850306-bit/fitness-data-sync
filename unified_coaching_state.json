@@ -1,6 +1,6 @@
 {
   "engine_version": "v2.7.1",
-  "generated_at_kst": "2026-12-12 09:09:20 KST",
+  "generated_at_kst": "2026-12-12 10:22:51 KST",
   "as_of_date": "2026-12-12",
   "baselines": {
     "official_ftp_watts": 197.0,
@@ -29,10 +29,10 @@
     ]
   },
   "layer1_daily": {
-    "readiness_status": "B · 강도 조정 (파워 5~10% 하향 또는 세트 축소)",
-    "effective_grade": "B",
-    "effective_score": 75.6,
-    "is_hold_after_workout": false,
+    "readiness_status": "⏸ 보류 (내일 기상 후 동기화 대기)",
+    "effective_grade": "HOLD",
+    "effective_score": null,
+    "is_hold_after_workout": true,
     "sleep_debt_3d_hours": 2.7,
     "hrv_today": 28.0,
     "hrv_7d_avg": 31.6,
