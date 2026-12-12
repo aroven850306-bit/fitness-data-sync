@@ -1,6 +1,6 @@
 {
   "engine_version": "v2.7.1",
-  "generated_at_kst": "2026-12-12 08:05:06 KST",
+  "generated_at_kst": "2026-12-12 09:09:20 KST",
   "as_of_date": "2026-12-12",
   "baselines": {
     "official_ftp_watts": 197.0,
@@ -43,23 +43,23 @@
     "load_focus_date": "2026-12-12",
     "load_focus_3": {
       "low_aerobic": 763.1,
-      "high_aerobic": 910.9,
+      "high_aerobic": 1037.8,
       "anaerobic": 52.3,
       "ratios_pct": {
-        "low_aerobic_pct": 44.2,
-        "high_aerobic_pct": 52.8,
-        "anaerobic_pct": 3.0
+        "low_aerobic_pct": 41.2,
+        "high_aerobic_pct": 56.0,
+        "anaerobic_pct": 2.8
       }
     },
     "latest_1s_summary_present": true
   },
   "layer2_weekly": {
-    "tss_7d": 284.4,
+    "tss_7d": 373.2,
     "weekly_target_tss": 260.0,
-    "tss_achievement_pct": 109.4,
-    "monotony_7d": 1.4,
-    "strain_7d": 398.2,
-    "ctl_ramp_rate_7d": 1.7
+    "tss_achievement_pct": 143.5,
+    "monotony_7d": 1.91,
+    "strain_7d": 712.8,
+    "ctl_ramp_rate_7d": 3.8
   },
   "layer3_monthly": {
     "ef_28d_avg": 1.12,
@@ -77,17 +77,17 @@
     "course_summary": "고성공룡나라 그란폰도 B코스 (약 118.8km / 상승 약 1,252m / 핵심 업힐 2.49km · 평균 9.4%)"
   },
   "training_balance_latest": {
-    "ctl": 30.0,
-    "atl": 34.5,
-    "tsb": -4.5,
-    "acwr": 1.15
+    "ctl": 32.1,
+    "atl": 46.3,
+    "tsb": -14.2,
+    "acwr": 1.44
   },
   "ingestion_meta": {
     "tss_standard": "Power-based TSS @ FTP 197W (EPOC activity_training_load excluded)",
-    "fit_rows": 58,
-    "garmin_activity_rows": 58,
-    "strava_activity_rows": 71,
+    "fit_rows": 59,
+    "garmin_activity_rows": 59,
+    "strava_activity_rows": 72,
     "strava_segment_rows": 48,
-    "unified_session_rows": 75
+    "unified_session_rows": 76
   }
 }
