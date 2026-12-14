@@ -1,7 +1,7 @@
 {
   "engine_version": "v2.7.1",
-  "generated_at_kst": "2026-12-14 23:31:49 KST",
-  "as_of_date": "2026-12-14",
+  "generated_at_kst": "2026-12-15 01:15:42 KST",
+  "as_of_date": "2026-12-15",
   "baselines": {
     "official_ftp_watts": 197.0,
     "official_lthr_bpm": 147.0,
@@ -11,7 +11,7 @@
     "weight_measured_date": "2026-12-01",
     "target_weight_kg": 72.0,
     "event_date": "2027-04-03",
-    "days_to_event": 110
+    "days_to_event": 109
   },
   "periodization_phase": {
     "phase_name": "FTP 240W 1차 도약 블록",
@@ -33,13 +33,13 @@
     "effective_grade": "B",
     "effective_score": 75.6,
     "is_hold_after_workout": false,
-    "sleep_debt_3d_hours": 2.0,
-    "hrv_today": 29.0,
-    "hrv_7d_avg": 30.1,
-    "hrv_delta_pct": -3.7,
-    "rhr_today": 52.0,
-    "rhr_7d_avg": 50.7,
-    "rhr_delta_bpm": 1.3,
+    "sleep_debt_3d_hours": 7.3,
+    "hrv_today": null,
+    "hrv_7d_avg": 29.8,
+    "hrv_delta_pct": null,
+    "rhr_today": null,
+    "rhr_7d_avg": 50.8,
+    "rhr_delta_bpm": null,
     "load_focus_date": "2026-12-13",
     "load_focus_3": {
       "low_aerobic": 763.1,
@@ -54,12 +54,12 @@
     "latest_1s_summary_present": true
   },
   "layer2_weekly": {
-    "tss_7d": 262.8,
+    "tss_7d": 190.3,
     "weekly_target_tss": 260.0,
-    "tss_achievement_pct": 101.1,
-    "monotony_7d": 1.05,
-    "strain_7d": 275.9,
-    "ctl_ramp_rate_7d": 1.1
+    "tss_achievement_pct": 73.2,
+    "monotony_7d": 0.79,
+    "strain_7d": 150.3,
+    "ctl_ramp_rate_7d": -0.6
   },
   "layer3_monthly": {
     "ef_28d_avg": 1.12,
@@ -77,10 +77,10 @@
     "course_summary": "고성공룡나라 그란폰도 B코스 (약 118.8km / 상승 약 1,252m / 핵심 업힐 2.49km · 평균 9.4%)"
   },
   "training_balance_latest": {
-    "ctl": 30.6,
-    "atl": 34.8,
-    "tsb": -4.2,
-    "acwr": 1.14
+    "ctl": 29.9,
+    "atl": 30.2,
+    "tsb": -0.3,
+    "acwr": 1.01
   },
   "ingestion_meta": {
     "tss_standard": "Power-based TSS @ FTP 197W (EPOC activity_training_load excluded)",
