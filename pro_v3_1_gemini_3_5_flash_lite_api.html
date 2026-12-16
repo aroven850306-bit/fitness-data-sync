@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#07090e">
+<title>🍯🤖 꿀비스 라이브 코치 Pro v3.0</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
+    background-color: #07090e;
+    color: #f8fafc;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: #0b0f18; }
+  ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+    70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+  .live-pulse { animation: pulseRing 2s infinite; }
+</style>
+</head>
+<body class="min-h-screen pb-24 px-3 pt-3 max-w-xl mx-auto select-none">
+
+  <!-- 상단 헤더 & 백그라운드 엔진 상태 -->
+  <header class="bg-gradient-to-br from-[#131b2e] to-[#0c111c] border border-sky-500/30 rounded-2xl p-4 mb-3 shadow-lg">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🍯🤖</span>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">꿀비스 라이브 코치 <span class="text-sky-400">Pro v3.0</span></h1>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-0.5">고정 멘트 풀 폐지 · 실시간 상황 인식 즉석 AI 코칭 · 연속 무전 기억</p>
+      </div>
+      <div class="flex flex-col items-end gap-1">
+        <span id="status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">대기 중</span>
+        <span id="bg-lock-badge" class="text-[10px] font-semibold text-amber-400/90">🔒 화면꺼짐 보호 대기</span>
+      </div>
+    </div>
+
+    <!-- 프로젝트 최신 상태 자동 동기화 배너 -->
+    <div id="report-banner" class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div class="text-slate-300">
+        📡 <span id="rep-date" class="font-bold text-sky-300">2026-12-16 (수)</span> · 준비도 <span id="rep-grade" class="font-bold text-emerald-400">B등급 75.6점</span> · TSB <span id="rep-tsb" class="font-bold text-indigo-300">+3.0</span>
+      </div>
+      <div class="flex gap-1.5">
+        <button onclick="syncFromGitHubAuto(false)" id="btn-gh-sync" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold transition">
+          🔄 최신 리포트 동기화
+        </button>
+        <button onclick="openModal('report-modal')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold transition" title="수동 리포트 설정">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 실내 / 야외 모드 전환 탭 -->
+  <div class="grid grid-cols-2 gap-2 mb-3">
+    <button id="btn-mode-indoor" onclick="switchMode('indoor')" class="py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm border transition flex items-center justify-center gap-1.5 bg-sky-500/20 border-sky-400 text-white shadow">
+      🏠 실내 즈위프트 워크아웃
+    </button>
+    <button id="btn-mode-outdoor" onclick="switchMode('outdoor')" class="py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm border transition flex items-center justify-center gap-1.5 bg-[#111622] border-slate-800 text-slate-400">
+      🚴‍♂️ 야외 GPS 코스·업힐
+    </button>
+  </div>
+
+  <!-- [실내 패널] 즈위프트 워크아웃 자동 매칭 & 구간별 실시간 가이드 -->
+  <section id="panel-indoor" class="bg-[#111622] border border-slate-800 rounded-2xl p-3.5 mb-3">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs font-bold text-slate-300">🎯 오늘의 즈위프트 워크아웃 (날짜·컨디션 자동 매칭)</span>
+      <label class="text-[11px] font-bold text-sky-400 hover:text-sky-300 cursor-pointer bg-sky-500/10 border border-sky-500/30 px-2.5 py-1 rounded-lg">
+        📂 .zwo 파일 불러오기
+        <input type="file" id="zwo-file-input" accept=".zwo,.xml" class="hidden" onchange="handleZwoUpload(event)">
+      </label>
+    </div>
+
+    <select id="workout-preset" onchange="loadPresetWorkout(this.value)" class="w-full bg-[#090d14] border border-slate-700 text-white text-xs font-semibold rounded-xl px-3 py-2.5 mb-2.5 focus:outline-none focus:border-sky-500">
+      <option value="z4_threshold">🔥 [월/수 메인] 진성 Z4 역치 3×12분 (190~197W · 70분)</option>
+      <option value="vo2max_4x3">⚡ [수/목 인터벌] VO₂max 4×3분 (220W) + 15초 오픈 3회</option>
+      <option value="sat_endurance_ss">⛰️ [토요일 장거리] 유산소 지구력 + 스윗스팟 2×15분 (186W)</option>
+      <option value="z2_base_torque">🌿 [화/일 베이스] Z2 유산소 122W + 9.4% 업힐 토크 드릴</option>
+      <option value="recovery_50">🛌 [컨디션 스왑 B안] 능동 회복 Z1~Z2 50분 (110W)</option>
+    </select>
+
+    <!-- 현재 워크아웃 블록 진행 상황 바 -->
+    <div class="bg-[#090d14] border border-slate-800/90 rounded-xl p-3">
+      <div class="flex justify-between items-center text-[11px] mb-1">
+        <span id="wo-step-name" class="font-extrabold text-amber-300">1단계: 점진 워밍업</span>
+        <span id="wo-step-remain" class="font-bold text-slate-300 tabular">남은 시간 12:00</span>
+      </div>
+      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-2">
+        <div id="wo-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+      </div>
+      <div class="flex justify-between text-[11px] text-slate-400">
+        <span>목표 파워: <strong id="wo-target-w" class="text-white">105 W</strong></span>
+        <span>목표 회전: <strong id="wo-target-cad" class="text-white">88 rpm</strong></span>
+        <span>다음 구간: <strong id="wo-next-step" class="text-sky-300">Z4 역치 (190W)</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- [야외 패널] GPS 실시간 위치·코스(.gpx/.tcx) 매칭·클라임 모드(5%+) 감지기 -->
+  <section id="panel-outdoor" class="hidden bg-[#111622] border border-slate-800 rounded-2xl p-3.5 mb-3">
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center gap-1.5">
+        <span class="text-xs font-bold text-slate-300">🛰️ 야외 GPS 내비</span>
+        <span id="climb-mode-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400 text-amber-200 animate-pulse">⛰️ CLIMB MODE ON</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <label class="text-[11px] font-bold text-emerald-300 hover:text-emerald-200 cursor-pointer bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-1 rounded-lg">
+          🗺️ 코스(.gpx/.tcx) 넣기
+          <input type="file" id="course-file-input" accept=".gpx,.tcx,.xml" class="hidden" onchange="handleCourseUpload(event)">
+        </label>
+        <span id="gps-accuracy" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">GPS 대기</span>
+      </div>
+    </div>
+
+    <!-- 코스 업로드 시 표시되는 코스 요약 & 실시간 위치 대조 바 -->
+    <div id="course-status-box" class="hidden bg-emerald-950/30 border border-emerald-500/30 rounded-xl p-2.5 mb-2 text-[11px]">
+      <div class="flex justify-between items-center mb-1">
+        <span id="course-name" class="font-extrabold text-emerald-300">로드된 코스 없음</span>
+        <span id="course-remain-dist" class="font-bold text-white tabular">남은 거리 -- km</span>
+      </div>
+      <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-1">
+        <div id="course-progress-bar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+      </div>
+      <div id="course-upcoming-climb" class="text-amber-300 font-semibold">🔍 전방 지형 스캔 중...</div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2 text-center bg-[#090d14] border border-slate-800 rounded-xl p-2.5">
+      <div>
+        <div class="text-[10px] text-slate-400 font-semibold">주행 거리</div>
+        <div class="text-base font-black text-white tabular mt-0.5"><span id="gps-dist">0.00</span> <span class="text-[10px] font-normal text-slate-400">km</span></div>
+      </div>
+      <div>
+        <div class="text-[10px] text-slate-400 font-semibold">현재 고도 / 상승</div>
+        <div class="text-base font-black text-emerald-400 tabular mt-0.5"><span id="gps-alt">--</span>m <span class="text-[10px] font-normal text-slate-400">(+<span id="gps-gain">0</span>)</span></div>
+      </div>
+      <div>
+        <div class="text-[10px] text-slate-400 font-semibold">실시간 경사도</div>
+        <div class="text-base font-black text-amber-400 tabular mt-0.5"><span id="gps-grade">0.0</span>%</div>
+      </div>
+    </div>
+    <div id="gps-terrain-advice" class="mt-2 text-[11px] text-sky-300 bg-sky-500/10 border border-sky-500/25 rounded-lg px-2.5 py-1.5">
+      💡 코스 파일(.gpx/.tcx)을 넣으시면 전방 오르막 거리·경사도와 남은 코스를 실시간 대조해 코칭합니다.
+    </div>
+  </section>
+
+  <!-- 실시간 4대 핵심 텔레메트리 카드 -->
+  <section class="grid grid-cols-2 gap-2.5 mb-3">
+    <div class="bg-[#0e131f] border border-slate-800/90 rounded-2xl p-3.5 text-center relative overflow-hidden">
+      <div class="text-[11px] font-bold text-slate-400">실시간 파워 (W)</div>
+      <div id="val-pwr" class="text-3xl sm:text-4xl font-black text-sky-400 tabular my-1">--</div>
+      <div id="sub-pwr" class="text-[11px] text-slate-400">목표 대비: 대기 중</div>
+    </div>
+    <div class="bg-[#0e131f] border border-slate-800/90 rounded-2xl p-3.5 text-center relative overflow-hidden">
+      <div class="text-[11px] font-bold text-slate-400">실시간 심박 (bpm)</div>
+      <div id="val-hr" class="text-3xl sm:text-4xl font-black text-rose-400 tabular my-1">--</div>
+      <div id="sub-hr" class="text-[11px] text-slate-400">LTHR 147bpm 기준</div>
+    </div>
+    <div class="bg-[#0e131f] border border-slate-800/90 rounded-2xl p-3 text-center">
+      <div class="text-[11px] font-bold text-slate-400">에어로빅 효율 (EF)</div>
+      <div id="val-ef" class="text-2xl font-black text-emerald-400 tabular my-0.5">--</div>
+      <div class="text-[10px] text-slate-500">기준 EF 1.21 · 디커플링 감시</div>
+    </div>
+    <div class="bg-[#0e131f] border border-slate-800/90 rounded-2xl p-3 text-center">
+      <div id="lbl-cad-spd" class="text-[11px] font-bold text-slate-400">케이던스 (rpm)</div>
+      <div id="val-cad-spd" class="text-2xl font-black text-amber-400 tabular my-0.5">--</div>
+      <div id="sub-cad-spd" class="text-[10px] text-slate-500">경과 시간 <b id="elapsed-clock" class="text-slate-300">00:00</b></div>
+    </div>
+  </section>
+
+  <!-- BLE 센서 연결 & 주기 설정 바 -->
+  <section class="bg-[#111622] border border-slate-800 rounded-2xl p-3 mb-3">
+    <div class="grid grid-cols-2 gap-2 mb-2.5">
+      <button onclick="connectBLE('hr')" id="btn-ble-hr" class="py-2.5 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+        ❤️ 심박계 BLE 연결
+      </button>
+      <button onclick="connectBLE('pwr')" id="btn-ble-pwr" class="py-2.5 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+        ⚡ 파워/로라 BLE 연결
+      </button>
+    </div>
+    <div class="flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-400 font-semibold">⏱️ 브리핑 주기:</span>
+        <select id="brief-interval" class="bg-[#090d14] border border-slate-700 text-white rounded-lg px-2 py-1 text-xs font-bold">
+          <option value="60">1분마다 (테스트)</option>
+          <option value="180">3분마다 (인터벌)</option>
+          <option value="300" selected>5분마다 (표준)</option>
+          <option value="600">10분마다 (장거리)</option>
+        </select>
+      </div>
+      <button onclick="toggleSimulation()" id="btn-sim" class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/40 text-purple-300 font-bold text-[11px]">
+        🧪 가상주행: OFF
+      </button>
+    </div>
+  </section>
+
+  <!-- 메인 원터치 시작/종료 & 핸즈프리 무전 대화 컨트롤 -->
+  <div class="space-y-2.5 mb-3">
+    <button id="btn-main-toggle" onclick="toggleCoachingSession()" class="w-full py-4 rounded-2xl font-black text-base text-white bg-gradient-to-r from-emerald-500 to-teal-600 shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+      ▶️ 원터치 라이브 코칭 시작 (백그라운드 보호)
+    </button>
+
+    <div class="grid grid-cols-3 gap-2">
+      <button onclick="toggleHandsFreeWakeWord()" id="btn-handsfree" class="py-3 px-2 rounded-xl font-extrabold text-[11px] sm:text-xs text-amber-200 bg-amber-500/15 border border-amber-500/40 flex items-center justify-center gap-1 active:scale-[0.99]">
+        🎧 핸즈프리: OFF
+      </button>
+      <button onclick="startVoiceConversation()" id="btn-voice-talk" class="py-3 px-2 rounded-xl font-extrabold text-[11px] sm:text-xs text-white bg-gradient-to-r from-indigo-600 to-purple-600 shadow flex items-center justify-center gap-1 active:scale-[0.99]">
+        🎙️ 즉시 무전
+      </button>
+      <button onclick="runLiveBriefing('manual')" class="py-3 px-2 rounded-xl font-extrabold text-[11px] sm:text-xs text-sky-200 bg-sky-500/20 border border-sky-500/40 flex items-center justify-center gap-1 active:scale-[0.99]">
+        📢 전략 브리핑
+      </button>
+    </div>
+  </div>
+
+  <!-- 실시간 AI 무전 로그 & 텍스트 채팅 입력 -->
+  <section class="bg-[#111622] border border-slate-800 rounded-2xl p-3.5 mb-3">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs font-bold text-slate-300">📡 실시간 무전 코칭 로그</span>
+      <button onclick="openModal('api-modal')" id="api-status-btn" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300">
+        🔑 Gemini API 설정
+      </button>
+    </div>
+
+    <div id="coach-log" class="bg-[#080b11] border border-slate-800/90 rounded-xl p-3 h-48 overflow-y-auto space-y-2.5 text-xs leading-relaxed">
+      <div class="text-slate-300 border-b border-slate-800/80 pb-2">
+        <span class="text-sky-400 font-bold">[시스템]</span> 꿀비스 Pro v3.0 준비 완료! 고정된 멘트 풀 없이 <b>매 순간의 파워·심박·지형·세트 흐름을 Gemini AI가 실시간으로 읽고 즉석에서 코칭</b>합니다. 상단 [🔑 Gemini API 설정]에 키를 넣으시면 100% 살아있는 무전 대화가 시작됩니다!
+      </div>
+    </div>
+
+    <!-- 라이딩 중/휴식 중 빠른 텍스트 질문 입력 -->
+    <form onsubmit="handleTextQuestion(event)" class="mt-2.5 flex gap-1.5">
+      <input type="text" id="chat-input" placeholder="꿀비스에게 질문하기 (예: 지금 심박 너무 높은가?)" class="flex-1 bg-[#090d14] border border-slate-700 text-white text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-sky-500">
+      <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition">전송</button>
+    </form>
+  </section>
+
+  <!-- 모달 1: Gemini API 키 영구 저장 & 연동 테스트 -->
+  <div id="api-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-[#111622] border border-slate-700 rounded-2xl p-4 w-full max-w-md shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-extrabold text-white">🔑 Gemini API 실시간 연동 설정</h3>
+        <button onclick="closeModal('api-modal')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-400 mb-3 leading-relaxed">
+        Google AI Studio에서 발급받은 Gemini API 키를 입력하면 브라우저에 <b>영구 저장</b>되며, FTP 240W 프로젝트 지식과 실시간 주행 데이터를 결합한 전담 꿀비스 AI 무전 코칭이 활성화됩니다.
+      </p>
+      <input type="password" id="gemini-api-key" placeholder="AIzaSy..." class="w-full bg-[#080b11] border border-slate-700 text-white text-xs rounded-xl px-3 py-2.5 mb-2.5">
+      <div id="api-test-result" class="text-[11px] text-slate-400 mb-3">상태: 미연결 (미입력 시 내장 스마트 코칭 엔진 작동)</div>
+      <div class="flex gap-2">
+        <button onclick="saveAndTestApiKey()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">저장 및 실시간 연결 테스트</button>
+        <button onclick="clearApiKey()" class="px-3 py-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-xs">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 2: 데일리 마스터 리포트 백데이터 연동 -->
+  <div id="report-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-[#111622] border border-slate-700 rounded-2xl p-4 w-full max-w-md shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-extrabold text-white">📋 데일리 마스터 리포트 백데이터 연동</h3>
+        <button onclick="closeModal('report-modal')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-400 mb-3">
+        자동 동기화 외에 로컬에 저장된 <code>cycling_daily_master_report_*.html</code> 파일을 직접 불러와 SSOT를 덮어쓸 수도 있습니다.
+      </p>
+
+      <label class="block w-full text-center py-2.5 px-3 mb-3 rounded-xl bg-sky-500/15 border border-dashed border-sky-400/60 text-sky-300 font-bold text-xs cursor-pointer hover:bg-sky-500/25">
+        📄 데일리 마스터 리포트 HTML 파일 선택
+        <input type="file" accept=".html,.htm" class="hidden" onchange="importDailyReportHtml(event)">
+      </label>
+
+      <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+        <div>
+          <label class="text-[10px] text-slate-400">공식 FTP (W)</label>
+          <input type="number" id="inp-ftp" value="197" class="w-full bg-[#080b11] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-bold mt-0.5">
+        </div>
+        <div>
+          <label class="text-[10px] text-slate-400">역치 심박 LTHR (bpm)</label>
+          <input type="number" id="inp-lthr" value="147" class="w-full bg-[#080b11] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-bold mt-0.5">
+        </div>
+        <div>
+          <label class="text-[10px] text-slate-400">오늘 준비도 등급/점수</label>
+          <input type="text" id="inp-readiness" value="B등급 75.6점" class="w-full bg-[#080b11] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-bold mt-0.5">
+        </div>
+        <div>
+          <label class="text-[10px] text-slate-400">밸런스(TSB) / 수면부채</label>
+          <input type="text" id="inp-tsb-sleep" value="TSB +3.0 · 부채 1.2h" class="w-full bg-[#080b11] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-bold mt-0.5">
+        </div>
+      </div>
+
+      <textarea id="inp-coach-note" rows="3" class="w-full bg-[#080b11] border border-slate-700 rounded-xl p-2.5 text-[11px] text-slate-200 mb-3" placeholder="오늘의 핵심 코칭 전략 메모">2026-12-16(수) HRV 33ms 균형 회복, 준비도 B등급(75.6점). 2주차 목표 315 TSS 달성을 위해 Z4 역치 3x12분(190~197W) 타겟 수행, 심박 150bpm 초과 시 파워 5% 하향 가드레일 적용.</textarea>
+
+      <button onclick="saveManualReportData()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">백데이터 저장 및 코칭 엔진 반영</button>
+    </div>
+  </div>
+
+<script>
+  // =========================================================================
+  // 1. SSOT 데일리 리포트 백데이터 & 전역 상태 관리
+  // =========================================================================
+  let REPORT_CONTEXT = {
+    dateStr: '2026-12-16 (수)',
+    ftp: 197,
+    lthr: 147,
+    hrmax: 173,
+    weight: 76.9,
+    readiness: 'B등급 75.6점',
+    hrv: 33,
+    ctl: 29.2,
+    atl: 26.2,
+    tsb: 3.0,
+    sleepDebt: '1.2h',
+    eventGoal: '2027-04-03 고성공룡나라 그란폰도 B코스 118.8km (핵심 업힐 2.49km 평균 9.4%)',
+    note: '2026-12-16(수) HRV 33ms 균형 회복, 준비도 B등급(75.6점). 2주차 목표 315 TSS 달성을 위해 Z4 역치 3x12분(190~197W) 타겟 수행, 심박 150bpm 초과 시 파워 5% 하향 가드레일 적용.'
+  };
+
+  let appMode = 'indoor'; // 'indoor' | 'outdoor'
+  let isRunning = false;
+  let simActive = false;
+  let elapsedSec = 0;
+  let lastTickTime = 0;
+  let mainLoopTimer = null;
+
+  // 백그라운드 유지 엔진 (WakeLock + 무음 WebAudio + MediaSession)
+  let wakeLockObj = null;
+  let silentAudioCtx = null;
+  let silentOscillator = null;
+
+  // 실시간 센서 & GPS 상태
+  let telemetry = {
+    power: 0,
+    hr: 0,
+    cadence: 0,
+    speedKph: 0,
+    altitude: null,
+    totalDistKm: 0,
+    totalAscentM: 0,
+    gradePct: 0
+  };
+  let prevGps = null;
+  let gpsWatchId = null;
+
+  // 코스(.gpx/.tcx) 상태
+  let loadedCoursePoints = [];
+  let loadedCourseClimbs = [];
+  let courseTotalKm = 0;
+  let lastClimbAnnouncedIdx = -1;
+
+  // 핸즈프리 호출어 모드 상태
+  let handsFreeActive = false;
+  let wakeWordRec = null;
+
+  // 설정 주기 누적 버킷 & 전체 라이딩 흐름 히스토리
+  let intervalBucket = { power: [], hr: [], cadence: [], speed: [], grade: [] };
+  let rideFlowHistory = [];
+  let lastRealtimeAlertTime = 0;
+
+  // 블록 정각 안내, 목표 파워 이탈(±12W 20초), 야외 클라임 모드(5%+) 상태
+  let lastAnnouncedStepIdx = -1;
+  let powerDeviationSec = 0;
+  let lastPowerDevAlertSec = 0;
+  let isClimbModeActive = false;
+  let flatRecoverySec = 0;
+  let recentCoachUtterances = [];
+
+  // 즈위프트 워크아웃 단계 데이터
+  let activeWorkoutSteps = [];
+  let activeWorkoutTotalSec = 0;
+
+  const PRESET_WORKOUTS = {
+    z4_threshold: [
+      { name: '1단계: 점진 워밍업', dur: 720, w: 105, cad: 88, zone: 'Z1~Z2' },
+      { name: '2단계: 진성 Z4 역치 1세트 (전반)', dur: 480, w: 190, cad: 90, zone: 'Z4 역치' },
+      { name: '2단계: 진성 Z4 역치 1세트 (피크)', dur: 240, w: 197, cad: 92, zone: 'Z4 상단' },
+      { name: '휴식: 세트 간 불완전 회복 1', dur: 240, w: 98, cad: 85, zone: 'Z1 회복' },
+      { name: '3단계: 진성 Z4 역치 2세트 (전반)', dur: 480, w: 190, cad: 90, zone: 'Z4 역치' },
+      { name: '3단계: 진성 Z4 역치 2세트 (피크)', dur: 240, w: 197, cad: 92, zone: 'Z4 상단' },
+      { name: '휴식: 세트 간 불완전 회복 2', dur: 240, w: 98, cad: 85, zone: 'Z1 회복' },
+      { name: '4단계: 진성 Z4 역치 3세트 (전반)', dur: 480, w: 190, cad: 90, zone: 'Z4 역치' },
+      { name: '4단계: 진성 Z4 역치 3세트 (피크)', dur: 240, w: 197, cad: 92, zone: 'Z4 상단' },
+      { name: '5단계: 쿨다운 & 젖산 제거', dur: 600, w: 95, cad: 84, zone: 'Z1 쿨다운' }
+    ],
+    vo2max_4x3: [
+      { name: '1단계: 워밍업', dur: 720, w: 105, cad: 88, zone: 'Z1~Z2' },
+      { name: 'VO₂max 인터벌 1/4', dur: 180, w: 220, cad: 94, zone: 'Z5 VO₂max' },
+      { name: '회복 1/4', dur: 180, w: 98, cad: 84, zone: 'Z1 회복' },
+      { name: 'VO₂max 인터벌 2/4', dur: 180, w: 220, cad: 94, zone: 'Z5 VO₂max' },
+      { name: '회복 2/4', dur: 180, w: 98, cad: 84, zone: 'Z1 회복' },
+      { name: 'VO₂max 인터벌 3/4', dur: 180, w: 220, cad: 94, zone: 'Z5 VO₂max' },
+      { name: '회복 3/4', dur: 180, w: 98, cad: 84, zone: 'Z1 회복' },
+      { name: 'VO₂max 인터벌 4/4', dur: 180, w: 220, cad: 94, zone: 'Z5 VO₂max' },
+      { name: '회복 4/4', dur: 180, w: 98, cad: 84, zone: 'Z1 회복' },
+      { name: '신경계 15초 오픈 × 3회', dur: 180, w: 246, cad: 104, zone: 'Z6 무산소' },
+      { name: '쿨다운', dur: 1320, w: 95, cad: 85, zone: 'Z1 쿨다운' }
+    ],
+    sat_endurance_ss: [
+      { name: '1단계: 새벽 점진 워밍업', dur: 720, w: 108, cad: 88, zone: 'Z1~Z2' },
+      { name: '2단계: 템포 각성 3분', dur: 180, w: 168, cad: 92, zone: 'Z3 템포' },
+      { name: '3단계: 유산소 지구력 베이스', dur: 1800, w: 122, cad: 88, zone: 'Z2 지구력' },
+      { name: '4단계: 스윗스팟~역치 1세트', dur: 900, w: 186, cad: 90, zone: 'Z3~Z4' },
+      { name: '휴식: 회복 스핀', dur: 300, w: 100, cad: 84, zone: 'Z1 회복' },
+      { name: '5단계: 스윗스팟~역치 2세트', dur: 900, w: 186, cad: 90, zone: 'Z3~Z4' },
+      { name: '6단계: Z2 마무리 & 쿨다운', dur: 1080, w: 112, cad: 86, zone: 'Z1~Z2' }
+    ],
+    z2_base_torque: [
+      { name: '1단계: 워밍업', dur: 600, w: 102, cad: 86, zone: 'Z1~Z2' },
+      { name: '2단계: Z2 유산소 베이스', dur: 1920, w: 122, cad: 88, zone: 'Z2 베이스' },
+      { name: '3단계: 9.4% 업힐 토크 1/3', dur: 180, w: 148, cad: 68, zone: 'Z3 저회전' },
+      { name: '회복 1', dur: 120, w: 102, cad: 86, zone: 'Z1 회복' },
+      { name: '3단계: 9.4% 업힐 토크 2/3', dur: 180, w: 148, cad: 68, zone: 'Z3 저회전' },
+      { name: '회복 2', dur: 120, w: 102, cad: 86, zone: 'Z1 회복' },
+      { name: '3단계: 9.4% 업힐 토크 3/3', dur: 180, w: 148, cad: 68, zone: 'Z3 저회전' },
+      { name: '4단계: 쿨다운', dur: 600, w: 98, cad: 84, zone: 'Z1 쿨다운' }
+    ],
+    recovery_50: [
+      { name: '1단계: 회복 워밍업', dur: 600, w: 98, cad: 86, zone: 'Z1 회복' },
+      { name: '2단계: 혈류 순환 Z1~Z2 스핀', dur: 1920, w: 110, cad: 90, zone: 'Z1~Z2' },
+      { name: '3단계: 쿨다운', dur: 480, w: 95, cad: 84, zone: 'Z1 회복' }
+    ]
+  };
+
+  // =========================================================================
+  // 2. 초기화 & 로컬 스토리지 복원
+  // =========================================================================
+  window.onload = () => {
+    const savedKey = localStorage.getItem('kkulvis_gemini_api_key');
+    if (savedKey) {
+      document.getElementById('gemini-api-key').value = savedKey;
+      updateApiKeyBadge(true);
+    }
+
+    const savedReport = localStorage.getItem('kkulvis_report_context');
+    if (savedReport) {
+      try {
+        REPORT_CONTEXT = { ...REPORT_CONTEXT, ...JSON.parse(savedReport) };
+        applyReportContextToUI();
+      } catch (e) {}
+    }
+
+    autoSelectTodayWorkout(REPORT_CONTEXT.dateStr, REPORT_CONTEXT.readiness);
+    syncFromGitHubAuto(true);
+  };
+
+  // =========================================================================
+  // 3. 백그라운드(화면 꺼짐) 무중단 유지 엔진
+  // =========================================================================
+  async function enableBackgroundKeepAlive() {
+    if ('wakeLock' in navigator) {
+      try {
+        wakeLockObj = await navigator.wakeLock.request('screen');
+        wakeLockObj.addEventListener('release', () => {
+          if (isRunning) navigator.wakeLock.request('screen').catch(() => {});
+        });
+      } catch (e) {}
+    }
+
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!silentAudioCtx) silentAudioCtx = new AudioCtx();
+      if (silentAudioCtx.state === 'suspended') await silentAudioCtx.resume();
+      silentOscillator = silentAudioCtx.createOscillator();
+      const gainNode = silentAudioCtx.createGain();
+      gainNode.gain.value = 0.0001;
+      silentOscillator.frequency.value = 1;
+      silentOscillator.connect(gainNode);
+      gainNode.connect(silentAudioCtx.destination);
+      silentOscillator.start();
+    } catch (e) {}
+
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: '꿀비스 라이브 코치 Pro v2.7',
+        artist: `FTP ${REPORT_CONTEXT.ftp}W · 전담 AI 무전 코칭 가동 중`,
+        album: REPORT_CONTEXT.dateStr
+      });
+      navigator.mediaSession.setActionHandler('play', () => runLiveBriefing('manual'));
+      navigator.mediaSession.setActionHandler('pause', () => startVoiceConversation());
+    }
+
+    document.getElementById('bg-lock-badge').textContent = '🛡️ 백그라운드 엔진 가동 중';
+    document.getElementById('bg-lock-badge').className = 'text-[10px] font-bold text-emerald-400';
+  }
+
+  function disableBackgroundKeepAlive() {
+    if (wakeLockObj) { wakeLockObj.release().catch(() => {}); wakeLockObj = null; }
+    if (silentOscillator) { try { silentOscillator.stop(); } catch (e) {} silentOscillator = null; }
+    document.getElementById('bg-lock-badge').textContent = '🔒 화면꺼짐 보호 대기';
+    document.getElementById('bg-lock-badge').className = 'text-[10px] font-semibold text-amber-400/90';
+  }
+
+  // =========================================================================
+  // 4. 실내 워크아웃(.zwo) & 야외 GPS 코스(.gpx/.tcx) & 클라임 모드(5%+)
+  // =========================================================================
+  function switchMode(newMode) {
+    appMode = newMode;
+    const isIn = newMode === 'indoor';
+    document.getElementById('panel-indoor').classList.toggle('hidden', !isIn);
+    document.getElementById('panel-outdoor').classList.toggle('hidden', isIn);
+
+    document.getElementById('btn-mode-indoor').className = isIn
+      ? 'py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm border transition flex items-center justify-center gap-1.5 bg-sky-500/20 border-sky-400 text-white shadow'
+      : 'py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm border transition flex items-center justify-center gap-1.5 bg-[#111622] border-slate-800 text-slate-400';
+
+    document.getElementById('btn-mode-outdoor').className = !isIn
+      ? 'py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm border transition flex items-center justify-center gap-1.5 bg-emerald-500/20 border-emerald-400 text-white shadow'
+      : 'py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm border transition flex items-center justify-center gap-1.5 bg-[#111622] border-slate-800 text-slate-400';
+
+    document.getElementById('lbl-cad-spd').textContent = isIn ? '케이던스 (rpm)' : 'GPS 속도 (km/h)';
+
+    if (!isIn) {
+      startGpsTracking();
+      speakVoice('야외 GPS 코스 모드로 전환합니다. 5퍼센트 내외 업힐 진입 시 자동으로 클라임 모드가 작동합니다.');
+    } else {
+      speakVoice('실내 즈위프트 워크아웃 모드로 전환합니다. 각 블록 전환 정각과 10초 전에 안내해 드릴게요.');
+    }
+  }
+
+  function loadPresetWorkout(key) {
+    activeWorkoutSteps = PRESET_WORKOUTS[key] || PRESET_WORKOUTS.z4_threshold;
+    activeWorkoutTotalSec = activeWorkoutSteps.reduce((acc, s) => acc + s.dur, 0);
+    lastAnnouncedStepIdx = -1;
+    powerDeviationSec = 0;
+    updateWorkoutProgressUI(0);
+  }
+
+  function handleZwoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const xml = new DOMParser().parseFromString(e.target.result, 'text/xml');
+        const workoutNode = xml.querySelector('workout');
+        if (!workoutNode) throw new Error('유효한 .zwo 워크아웃 구조가 아닙니다.');
+
+        const parsedSteps = [];
+        Array.from(workoutNode.children).forEach((el, idx) => {
+          const tag = el.tagName;
+          if (tag === 'IntervalsT') {
+            const rep = parseInt(el.getAttribute('Repeat') || '1', 10);
+            const onDur = parseInt(el.getAttribute('OnDuration') || '60', 10);
+            const offDur = parseInt(el.getAttribute('OffDuration') || '60', 10);
+            const onP = Math.round(parseFloat(el.getAttribute('OnPower') || '1.0') * REPORT_CONTEXT.ftp);
+            const offP = Math.round(parseFloat(el.getAttribute('OffPower') || '0.5') * REPORT_CONTEXT.ftp);
+            for (let r = 1; r <= rep; r++) {
+              parsedSteps.push({ name: `인터벌 ${r}/${rep} 온`, dur: onDur, w: onP, cad: 92, zone: '인터벌' });
+              parsedSteps.push({ name: `인터벌 ${r}/${rep} 회복`, dur: offDur, w: offP, cad: 85, zone: '회복' });
+            }
+          } else {
+            const dur = parseInt(el.getAttribute('Duration') || '300', 10);
+            const pAttr = el.getAttribute('Power') || el.getAttribute('PowerLow') || '0.6';
+            const w = Math.round(parseFloat(pAttr) * REPORT_CONTEXT.ftp);
+            const cad = parseInt(el.getAttribute('Cadence') || '88', 10);
+            parsedSteps.push({ name: `${idx + 1}구간 (${tag})`, dur, w, cad, zone: tag });
+          }
+        });
+
+        if (parsedSteps.length > 0) {
+          activeWorkoutSteps = parsedSteps;
+          activeWorkoutTotalSec = parsedSteps.reduce((a, b) => a + b.dur, 0);
+          lastAnnouncedStepIdx = -1;
+          updateWorkoutProgressUI(0);
+          speakVoice(`즈위프트 워크아웃 파일 ${file.name} 로드를 완료했습니다. 총 ${Math.round(activeWorkoutTotalSec / 60)}분 세션입니다.`);
+        }
+      } catch (err) {
+        addCoachLog(`⚠️ .zwo 파일 읽기 실패: ${err.message}`);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function updateWorkoutProgressUI(sec) {
+    if (!activeWorkoutSteps.length) return null;
+    let accum = 0;
+    let currentIdx = activeWorkoutSteps.length - 1;
+    for (let i = 0; i < activeWorkoutSteps.length; i++) {
+      if (sec < accum + activeWorkoutSteps[i].dur) {
+        currentIdx = i;
+        break;
+      }
+      accum += activeWorkoutSteps[i].dur;
+    }
+
+    const step = activeWorkoutSteps[currentIdx];
+    const nextStep = activeWorkoutSteps[currentIdx + 1] || { name: '세션 종료', w: 0 };
+    const stepElapsed = Math.max(0, sec - accum);
+    const remainSec = Math.max(0, step.dur - stepElapsed);
+    const pct = Math.min(100, Math.round((stepElapsed / step.dur) * 100));
+
+    const rm = String(Math.floor(remainSec / 60)).padStart(2, '0');
+    const rs = String(remainSec % 60).padStart(2, '0');
+
+    document.getElementById('wo-step-name').textContent = step.name;
+    document.getElementById('wo-step-remain').textContent = `남은 시간 ${rm}:${rs}`;
+    document.getElementById('wo-progress-bar').style.width = `${pct}%`;
+    document.getElementById('wo-target-w').textContent = `${step.w} W`;
+    document.getElementById('wo-target-cad').textContent = `${step.cad} rpm`;
+    document.getElementById('wo-next-step').textContent = nextStep.w > 0 ? `${nextStep.name} (${nextStep.w}W)` : '쿨다운 완료';
+
+    return { step, nextStep, remainSec, stepIdx: currentIdx, stepElapsed };
+  }
+
+  function calcHaversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function handleCourseUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const xml = new DOMParser().parseFromString(e.target.result, 'text/xml');
+        const pts = [];
+        const trkpts = xml.querySelectorAll('trkpt');
+        if (trkpts.length > 0) {
+          trkpts.forEach(pt => {
+            const lat = parseFloat(pt.getAttribute('lat'));
+            const lon = parseFloat(pt.getAttribute('lon'));
+            const ele = parseFloat(pt.querySelector('ele')?.textContent || '0');
+            if (!isNaN(lat) && !isNaN(lon)) pts.push({ lat, lon, ele });
+          });
+        } else {
+          xml.querySelectorAll('Trackpoint').forEach(tp => {
+            const lat = parseFloat(tp.querySelector('LatitudeDegrees')?.textContent || '');
+            const lon = parseFloat(tp.querySelector('LongitudeDegrees')?.textContent || '');
+            const ele = parseFloat(tp.querySelector('AltitudeMeters')?.textContent || '0');
+            if (!isNaN(lat) && !isNaN(lon)) pts.push({ lat, lon, ele });
+          });
+        }
+
+        if (pts.length < 5) throw new Error('코스 좌표 데이터가 부족합니다.');
+
+        let cumKm = 0;
+        pts[0].cumKm = 0;
+        for (let i = 1; i < pts.length; i++) {
+          cumKm += calcHaversineKm(pts[i - 1].lat, pts[i - 1].lon, pts[i].lat, pts[i].lon);
+          pts[i].cumKm = cumKm;
+        }
+        loadedCoursePoints = pts;
+        courseTotalKm = +cumKm.toFixed(1);
+
+        const climbs = [];
+        let inClimb = false, startIdx = 0;
+        for (let i = 5; i < pts.length; i += 5) {
+          const dKm = pts[i].cumKm - pts[i - 5].cumKm;
+          const dEle = pts[i].ele - pts[i - 5].ele;
+          const grd = dKm > 0.01 ? (dEle / (dKm * 1000)) * 100 : 0;
+          if (!inClimb && grd >= 4.5) {
+            inClimb = true;
+            startIdx = i - 5;
+          } else if (inClimb && (grd < 2.0 || i + 5 >= pts.length)) {
+            const lenKm = pts[i].cumKm - pts[startIdx].cumKm;
+            const gainM = pts[i].ele - pts[startIdx].ele;
+            if (lenKm >= 0.4 && gainM >= 25) {
+              climbs.push({
+                startKm: +pts[startIdx].cumKm.toFixed(1),
+                endKm: +pts[i].cumKm.toFixed(1),
+                lenKm: +lenKm.toFixed(2),
+                avgGrade: +((gainM / (lenKm * 1000)) * 100).toFixed(1),
+                lat: pts[startIdx].lat,
+                lon: pts[startIdx].lon
+              });
+            }
+            inClimb = false;
+          }
+        }
+        loadedCourseClimbs = climbs;
+        lastClimbAnnouncedIdx = -1;
+
+        document.getElementById('course-status-box').classList.remove('hidden');
+        document.getElementById('course-name').textContent = `🗺️ ${file.name} (총 ${courseTotalKm}km · 주요업힐 ${climbs.length}개)`;
+        document.getElementById('course-remain-dist').textContent = `남은 거리 ${courseTotalKm} km`;
+        document.getElementById('course-upcoming-climb').textContent = climbs.length > 0
+          ? `⛰️ 첫 주요 업힐: ${climbs[0].startKm}km 지점 (길이 ${climbs[0].lenKm}km · 평균 ${climbs[0].avgGrade}%)`
+          : '✅ 평탄~완만한 순항 위주 코스입니다.';
+
+        speakVoice(`코스 파일 ${file.name} 로드를 완료했습니다. 총 거리 ${courseTotalKm}킬로미터에 주요 업힐 ${climbs.length}곳을 파악해 두었어요.`);
+      } catch (err) {
+        addCoachLog(`⚠️ 코스 파일 읽기 오류: ${err.message}`);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function matchCurrentGpsWithCourse(lat, lon) {
+    if (!loadedCoursePoints.length) return;
+    let minDist = Infinity, bestIdx = 0;
+    for (let i = 0; i < loadedCoursePoints.length; i += 3) {
+      const d = calcHaversineKm(lat, lon, loadedCoursePoints[i].lat, loadedCoursePoints[i].lon);
+      if (d < minDist) { minDist = d; bestIdx = i; }
+    }
+    const currentKm = loadedCoursePoints[bestIdx].cumKm;
+    const remainKm = Math.max(0, +(courseTotalKm - currentKm).toFixed(1));
+    const pct = Math.min(100, Math.round((currentKm / courseTotalKm) * 100));
+
+    document.getElementById('course-remain-dist').textContent = `남은 거리 ${remainKm} km (${pct}%)`;
+    document.getElementById('course-progress-bar').style.width = `${pct}%`;
+
+    const nextClimbIdx = loadedCourseClimbs.findIndex(c => c.endKm > currentKm);
+    if (nextClimbIdx >= 0) {
+      const c = loadedCourseClimbs[nextClimbIdx];
+      const distToStart = +(c.startKm - currentKm).toFixed(2);
+      if (distToStart > 0) {
+        document.getElementById('course-upcoming-climb').textContent = `⛰️ 전방 ${distToStart}km 앞 업힐 (길이 ${c.lenKm}km · 평균 ${c.avgGrade}%)`;
+        if (distToStart <= 0.4 && lastClimbAnnouncedIdx !== nextClimbIdx) {
+          lastClimbAnnouncedIdx = nextClimbIdx;
+          speakVoice(`전방 ${Math.round(distToStart * 1000)}미터 앞부터 길이 ${c.lenKm}킬로미터, 평균 경사도 ${c.avgGrade}퍼센트 오르막이 시작됩니다. 미리 기어를 가볍게 풀어두세요.`);
+        }
+      } else {
+        const distToTop = +(c.endKm - currentKm).toFixed(2);
+        document.getElementById('course-upcoming-climb').textContent = `🔥 업힐 등판 중! 정상까지 ${distToTop}km 남음 (평균 ${c.avgGrade}%)`;
+      }
+    } else {
+      document.getElementById('course-upcoming-climb').textContent = '🏁 모든 주요 업힐을 통과했습니다! 결승점까지 페이스 유지!';
+    }
+  }
+
+  function startGpsTracking() {
+    if (!navigator.geolocation) {
+      document.getElementById('gps-accuracy').textContent = 'GPS 미지원';
+      return;
+    }
+    if (gpsWatchId !== null) return;
+
+    gpsWatchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const { latitude, longitude, altitude, speed, accuracy } = pos.coords;
+        document.getElementById('gps-accuracy').textContent = `GPS ±${Math.round(accuracy)}m`;
+        document.getElementById('gps-accuracy').className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+
+        if (speed !== null && speed >= 0) {
+          telemetry.speedKph = +(speed * 3.6).toFixed(1);
+        }
+        if (altitude !== null) {
+          telemetry.altitude = Math.round(altitude);
+        }
+
+        if (prevGps) {
+          const dKm = calcHaversineKm(prevGps.lat, prevGps.lon, latitude, longitude);
+          if (dKm > 0.004 && dKm < 0.5) {
+            telemetry.totalDistKm += dKm;
+            if (altitude !== null && prevGps.alt !== null) {
+              const dAlt = altitude - prevGps.alt;
+              if (dAlt > 0) telemetry.totalAscentM += dAlt;
+              telemetry.gradePct = +((dAlt / (dKm * 1000)) * 100).toFixed(1);
+            }
+          }
+        }
+        prevGps = { lat: latitude, lon: longitude, alt: altitude };
+        matchCurrentGpsWithCourse(latitude, longitude);
+        updateGpsUI();
+      },
+      () => {
+        document.getElementById('gps-accuracy').textContent = 'GPS 신호 약함';
+      },
+      { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+    );
+  }
+
+  function updateGpsUI() {
+    document.getElementById('gps-dist').textContent = telemetry.totalDistKm.toFixed(2);
+    document.getElementById('gps-alt').textContent = telemetry.altitude !== null ? telemetry.altitude : '--';
+    document.getElementById('gps-gain').textContent = Math.round(telemetry.totalAscentM);
+    document.getElementById('gps-grade').textContent = telemetry.gradePct.toFixed(1);
+    updateTerrainAdvice();
+  }
+
+  function updateTerrainAdvice() {
+    const el = document.getElementById('gps-terrain-advice');
+    const badge = document.getElementById('climb-mode-badge');
+    const g = telemetry.gradePct;
+
+    // 경사도 4.8%(5% 내외) 이상 진입 시 클라임 모드 자동 활성화
+    if (g >= 4.8) {
+      flatRecoverySec = 0;
+      if (!isClimbModeActive) {
+        isClimbModeActive = true;
+        if (badge) badge.classList.remove('hidden');
+        triggerDynamicAiCoaching(
+          `[상황: 야외 클라임 모드 자동 진입] 방금 경사도 ${g}% 업힐에 진입했습니다. 현재 파워 ${telemetry.power}W, 심박 ${telemetry.hr}bpm, 누적 상승고도 ${Math.round(telemetry.totalAscentM)}m입니다. 경사도(${g >= 7.5 ? '7.5% 이상 급경사' : '5~7.4% 중경사'})와 현재 심박/파워 상태를 보고 이 오르막을 어떻게 공략할지 즉석에서 코칭해주세요.`,
+          `경사도 ${g}퍼센트 업힐 진입, 클라임 모드 작동합니다. 현재 ${telemetry.power}와트, 심박 ${telemetry.hr}비피엠 기준 페이스 조절하세요.`
+        );
+      }
+    } else if (isClimbModeActive) {
+      if (g < 2.0) {
+        flatRecoverySec++;
+        if (flatRecoverySec >= 10) {
+          isClimbModeActive = false;
+          if (badge) badge.classList.add('hidden');
+          triggerDynamicAiCoaching(
+            `[상황: 야외 업힐 종료 및 클라임 모드 해제] 방금 오르막을 넘고 평지(경사도 ${g}%)로 복귀했습니다. 현재 심박 ${telemetry.hr}bpm, 누적 거리 ${telemetry.totalDistKm.toFixed(2)}km입니다. 업힐 직후 심박 진정과 평지 순항 전환 코칭을 해주세요.`,
+            `업힐 종료, 클라임 모드를 해제합니다. 평지 순항으로 전환하며 호흡을 고르세요.`
+          );
+        }
+      } else {
+        flatRecoverySec = 0;
+      }
+    }
+
+    if (isClimbModeActive) {
+      if (g >= 7.5) {
+        el.textContent = `⛰️ [클라임 모드 · 급경사 ${g}%] 업힐 페이스: 195~205W · 75~80rpm (상체 힘을 빼고 젖산 억제)`;
+        el.className = 'mt-2 text-[11px] text-rose-300 bg-rose-500/15 border border-rose-500/40 rounded-lg px-2.5 py-1.5 font-bold';
+      } else {
+        el.textContent = `⛰️ [클라임 모드 · 업힐 ${g}%] 업힐 페이스: 185~195W · 80~85rpm (심박 147bpm 이하 유지)`;
+        el.className = 'mt-2 text-[11px] text-amber-200 bg-amber-500/20 border border-amber-400/50 rounded-lg px-2.5 py-1.5 font-bold';
+      }
+    } else if (g <= -2.5) {
+      el.textContent = `📉 다운힐(${g}%) 구간입니다. 페달링을 멈추고 코너 시선 처리와 수분 보충에 집중하세요.`;
+      el.className = 'mt-2 text-[11px] text-emerald-300 bg-emerald-500/15 border border-emerald-500/35 rounded-lg px-2.5 py-1.5';
+    } else {
+      el.textContent = `💡 평지 순항(${g}%) 구간입니다. 88~92rpm 부드러운 회전수로 에너지를 아끼세요. (5% 이상 시 클라임 모드 자동 전환)`;
+      el.className = 'mt-2 text-[11px] text-sky-300 bg-sky-500/10 border border-sky-500/25 rounded-lg px-2.5 py-1.5';
+    }
+  }
+
+  async function triggerDynamicAiCoaching(eventSituationPrompt, offlineFallbackText) {
+    const aiText = await callGeminiCoach(eventSituationPrompt);
+    speakVoice(aiText || offlineFallbackText);
+  }
+
+  // =========================================================================
+  // 5. Web Bluetooth (심박계 & 파워미터 직결)
+  // =========================================================================
+  async function connectBLE(type) {
+    if (!navigator.bluetooth) {
+      addCoachLog('⚠️ 이 브라우저는 Web Bluetooth를 지원하지 않습니다. 안드로이드 크롬 또는 PC 크롬/엣지를 이용해 주세요.');
+      return;
+    }
+    try {
+      const svcUuid = type === 'hr' ? 'heart_rate' : 'cycling_power';
+      const device = await navigator.bluetooth.requestDevice({ filters: [{ services: [svcUuid] }] });
+      const server = await device.gatt.connect();
+      const service = await server.getPrimaryService(svcUuid);
+      const charUuid = type === 'hr' ? 'heart_rate_measurement' : 'cycling_power_measurement';
+      const char = await service.getCharacteristic(charUuid);
+      await char.startNotifications();
+
+      char.addEventListener('characteristicvaluechanged', (e) => {
+        const val = e.target.value;
+        if (type === 'hr') {
+          const flags = val.getUint8(0);
+          telemetry.hr = (flags & 1) ? val.getUint16(1, true) : val.getUint8(1);
+        } else {
+          telemetry.power = Math.max(0, val.getInt16(2, true));
+        }
+      });
+
+      const btnId = type === 'hr' ? 'btn-ble-hr' : 'btn-ble-pwr';
+      document.getElementById(btnId).textContent = `✅ ${device.name || (type === 'hr' ? '심박계' : '파워미터')} 연결됨`;
+      speakVoice(`${device.name || (type === 'hr' ? '심박계' : '파워미터')} 블루투스 연결이 완료되었습니다.`);
+    } catch (err) {
+      addCoachLog(`ℹ️ BLE 연결 취소: ${err.message}`);
+    }
+  }
+
+  // =========================================================================
+  // 6. 메인 코칭 루프 (백그라운드 드리프트 보정 타이머)
+  // =========================================================================
+  function toggleSimulation() {
+    simActive = !simActive;
+    const btn = document.getElementById('btn-sim');
+    btn.textContent = simActive ? '🧪 가상주행: ON' : '🧪 가상주행: OFF';
+    btn.className = simActive
+      ? 'px-2.5 py-1 rounded-lg bg-purple-500 text-white font-extrabold text-[11px]'
+      : 'px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/40 text-purple-300 font-bold text-[11px]';
+    if (simActive) speakVoice('가상 주행 시뮬레이터를 켰습니다. 워크아웃 목표에 맞춰 실시간 데이터가 생성됩니다.');
+  }
+
+  async function toggleCoachingSession() {
+    isRunning = !isRunning;
+    const btn = document.getElementById('btn-main-toggle');
+    const badge = document.getElementById('status-badge');
+
+    if (isRunning) {
+      await enableBackgroundKeepAlive();
+      btn.className = 'w-full py-4 rounded-2xl font-black text-base text-white bg-gradient-to-r from-rose-600 to-red-600 shadow-lg flex items-center justify-center gap-2 transition';
+      btn.textContent = '⏹️ 라이브 코칭 종료 (주행 요약)';
+      badge.textContent = 'LIVE 코칭 중';
+      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 live-pulse';
+
+      lastTickTime = Date.now();
+      lastAnnouncedStepIdx = -1;
+      powerDeviationSec = 0;
+      isClimbModeActive = false;
+      mainLoopTimer = setInterval(processBackgroundTick, 1000);
+
+      const modeIntro = appMode === 'indoor'
+        ? `실내 즈위프트 워크아웃 모드로 라이브 코칭을 시작합니다. 오늘 준비도는 ${REPORT_CONTEXT.readiness}입니다.`
+        : `야외 GPS 코스 모드로 라이브 코칭을 시작합니다. 안전 라이딩 하세요.`;
+      speakVoice(modeIntro);
+    } else {
+      disableBackgroundKeepAlive();
+      clearInterval(mainLoopTimer);
+      btn.className = 'w-full py-4 rounded-2xl font-black text-base text-white bg-gradient-to-r from-emerald-500 to-teal-600 shadow-lg flex items-center justify-center gap-2 transition';
+      btn.textContent = '▶️ 원터치 라이브 코칭 시작 (백그라운드 보호)';
+      badge.textContent = '종료됨';
+      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700';
+
+      speakVoice(`라이딩 코칭을 종료합니다. 총 ${Math.floor(elapsedSec / 60)}분 주행하셨습니다. 수고하셨습니다!`);
+    }
+  }
+
+  function processBackgroundTick() {
+    const now = Date.now();
+    const deltaSec = Math.max(1, Math.round((now - lastTickTime) / 1000));
+    lastTickTime = now;
+
+    for (let s = 0; s < deltaSec; s++) {
+      elapsedSec++;
+      onOneSecondStep();
+    }
+  }
+
+  function onOneSecondStep() {
+    const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+    const ss = String(elapsedSec % 60).padStart(2, '0');
+    document.getElementById('elapsed-clock').textContent = `${mm}:${ss}`;
+
+    const woInfo = updateWorkoutProgressUI(elapsedSec);
+
+    if (simActive) {
+      const targetW = (appMode === 'indoor' && woInfo) ? woInfo.step.w : 185;
+      const targetCad = (appMode === 'indoor' && woInfo) ? woInfo.step.cad : 88;
+      telemetry.power = Math.round(targetW + (Math.random() * 12 - 6));
+      telemetry.hr = Math.min(172, Math.round(115 + (targetW / REPORT_CONTEXT.ftp) * 32 + (Math.random() * 4 - 2)));
+      telemetry.cadence = Math.round(targetCad + (Math.random() * 4 - 2));
+      if (appMode === 'outdoor') {
+        telemetry.speedKph = +(24 + (Math.random() * 4 - 2)).toFixed(1);
+        telemetry.totalDistKm += telemetry.speedKph / 3600;
+        const simCycle = elapsedSec % 120;
+        telemetry.gradePct = simCycle >= 60 ? 5.6 : 1.2;
+        if (telemetry.altitude === null) telemetry.altitude = 45;
+        if (telemetry.gradePct >= 4.8) {
+          telemetry.altitude = +(telemetry.altitude + 0.35).toFixed(1);
+          telemetry.totalAscentM += 0.35;
+        }
+        updateGpsUI();
+      }
+    }
+
+    if (telemetry.power > 0) intervalBucket.power.push(telemetry.power);
+    if (telemetry.hr > 0) intervalBucket.hr.push(telemetry.hr);
+    if (telemetry.cadence > 0) intervalBucket.cadence.push(telemetry.cadence);
+    if (telemetry.speedKph > 0) intervalBucket.speed.push(telemetry.speedKph);
+    intervalBucket.grade.push(telemetry.gradePct);
+
+    document.getElementById('val-pwr').textContent = telemetry.power || '--';
+    document.getElementById('val-hr').textContent = telemetry.hr || '--';
+    document.getElementById('val-ef').textContent = (telemetry.power && telemetry.hr) ? (telemetry.power / telemetry.hr).toFixed(2) : '--';
+    document.getElementById('val-cad-spd').textContent = appMode === 'indoor' ? (telemetry.cadence || '--') : (telemetry.speedKph || '--');
+
+    if (appMode === 'indoor' && woInfo && telemetry.power > 0) {
+      const diff = telemetry.power - woInfo.step.w;
+      document.getElementById('sub-pwr').textContent = `목표 ${woInfo.step.w}W (${diff >= 0 ? '+' + diff : diff}W)`;
+    }
+    if (telemetry.hr > 0) {
+      const hrDiff = telemetry.hr - REPORT_CONTEXT.lthr;
+      document.getElementById('sub-hr').textContent = `LTHR ${REPORT_CONTEXT.lthr} (${hrDiff >= 0 ? '+' + hrDiff : hrDiff}bpm)`;
+    }
+
+    // [실내 실시간 규칙 ①] 워크아웃 블록 시작 정각(0초) 확정 안내 + 종료 10초 전 예고
+    if (appMode === 'indoor' && woInfo) {
+      if (woInfo.stepIdx !== lastAnnouncedStepIdx && woInfo.stepElapsed <= 1) {
+        lastAnnouncedStepIdx = woInfo.stepIdx;
+        powerDeviationSec = 0;
+        const durMin = Math.round(woInfo.step.dur / 60);
+        triggerDynamicAiCoaching(
+          `[상황: 워크아웃 새 블록 시작 정각] 지금 막 '${woInfo.step.name}' (${durMin}분, 목표 ${woInfo.step.w}W, 목표 케이던스 ${woInfo.step.cad}rpm, 존: ${woInfo.step.zone}) 구간이 시작되었습니다. 현재 실시간 심박 ${telemetry.hr}bpm, 경과 ${Math.floor(elapsedSec / 60)}분째입니다. 이 구간의 훈련 목적과 초반 페이싱·페달링 포인트를 지금 상황에 맞춰 즉석에서 코칭해주세요.`,
+          `${woInfo.step.name} ${durMin}분 시작, 목표 ${woInfo.step.w}와트, ${woInfo.step.cad}알피엠입니다.`
+        );
+      } else if (woInfo.remainSec === 10 && woInfo.nextStep.w > 0) {
+        triggerDynamicAiCoaching(
+          `[상황: 현재 블록 종료 10초 전] '${woInfo.step.name}' 종료 10초 전이며, 곧 '${woInfo.nextStep.name}' (목표 ${woInfo.nextStep.w}W, ${woInfo.nextStep.cad}rpm) 구간으로 바뀝니다. 현재 파워 ${telemetry.power}W, 심박 ${telemetry.hr}bpm을 보고 다음 구간 전환 준비를 즉석에서 안내해주세요.`,
+          `10초 뒤 ${woInfo.nextStep.name}, 목표 ${woInfo.nextStep.w}와트 구간으로 전환됩니다.`
+        );
+      }
+
+      // [실내 실시간 규칙 ②] 메인 역치/인터벌 블록(175W 이상) 중 목표 파워 이탈(±12W 이상 20초 지속) 시 보정 알림
+      if (woInfo.step.w >= 175 && telemetry.power > 0 && woInfo.stepElapsed > 15) {
+        const diff = telemetry.power - woInfo.step.w;
+        if (Math.abs(diff) >= 12) {
+          powerDeviationSec++;
+          if (powerDeviationSec >= 20 && (elapsedSec - lastPowerDevAlertSec >= 60)) {
+            lastPowerDevAlertSec = elapsedSec;
+            powerDeviationSec = 0;
+            triggerDynamicAiCoaching(
+              `[상황: 목표 파워 이탈 20초 지속] 현재 '${woInfo.step.name}' (목표 ${woInfo.step.w}W, 목표 회전 ${woInfo.step.cad}rpm) 진행 중인데, 실제 파워가 ${telemetry.power}W로 목표 대비 ${diff > 0 ? '+' + diff + 'W 높게(오버페이스)' : diff + 'W 낮게(언더페이스)'} 20초간 유지되고 있습니다. 현재 심박 ${telemetry.hr}bpm, 케이던스 ${telemetry.cadence}rpm, 남은 시간 ${Math.round(woInfo.remainSec / 60)}분을 고려해 즉석에서 페이스를 교정해주세요.`,
+              `목표 ${woInfo.step.w}와트 대비 ${diff > 0 ? diff + '와트 높습니다' : Math.abs(diff) + '와트 낮습니다'}. 케이던스와 출력을 보정하세요.`
+            );
+          }
+        } else {
+          powerDeviationSec = 0;
+        }
+      } else {
+        powerDeviationSec = 0;
+      }
+    }
+
+    if (elapsedSec - lastRealtimeAlertTime >= 90) {
+      if (telemetry.hr >= REPORT_CONTEXT.lthr + 5) {
+        lastRealtimeAlertTime = elapsedSec;
+        triggerDynamicAiCoaching(
+          `[상황: 실시간 심박 과부하 경고] 현재 심박수가 ${telemetry.hr}bpm으로 공식 역치 심박(LTHR ${REPORT_CONTEXT.lthr}bpm)을 ${telemetry.hr - REPORT_CONTEXT.lthr}bpm 초과했습니다. 현재 파워 ${telemetry.power}W, 케이던스 ${telemetry.cadence}rpm, 경과 ${Math.floor(elapsedSec / 60)}분입니다. 심박 안정화와 안전 가드레일 조치를 즉석에서 코칭해주세요.`,
+          `심박 ${telemetry.hr}비피엠으로 역치 심박 ${REPORT_CONTEXT.lthr}을 넘었습니다. 호흡을 고르고 출력을 소폭 낮추세요.`
+        );
+      }
+    }
+
+    const periodSec = parseInt(document.getElementById('brief-interval').value, 10) || 300;
+    if (elapsedSec > 0 && elapsedSec % periodSec === 0) {
+      runLiveBriefing('scheduled');
+    }
+  }
+
+  // =========================================================================
+  // 7. Gemini AI 실시간 전략 브리핑 & 양방향 무전 대화 (프로젝트 지식 탑재)
+  // =========================================================================
+  function summarizeBucket() {
+    const avg = (arr) => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0;
+    const avgPwr = avg(intervalBucket.power) || telemetry.power;
+    const avgHr = avg(intervalBucket.hr) || telemetry.hr;
+    const avgCad = avg(intervalBucket.cadence) || telemetry.cadence;
+    const avgSpd = intervalBucket.speed.length ? +(intervalBucket.speed.reduce((a, b) => a + b, 0) / intervalBucket.speed.length).toFixed(1) : telemetry.speedKph;
+    const maxGrade = intervalBucket.grade.length ? Math.max(...intervalBucket.grade) : telemetry.gradePct;
+    const ef = (avgPwr && avgHr) ? +(avgPwr / avgHr).toFixed(2) : 0;
+
+    const snap = {
+      minute: Math.max(1, Math.round(elapsedSec / 60)),
+      mode: appMode,
+      avgPwr, avgHr, ef, avgCad, avgSpd, maxGrade,
+      distKm: +telemetry.totalDistKm.toFixed(2)
+    };
+    rideFlowHistory.push(snap);
+    intervalBucket = { power: [], hr: [], cadence: [], speed: [], grade: [] };
+    return snap;
+  }
+
+  async function callGeminiCoach(userPrompt) {
+    const apiKey = localStorage.getItem('kkulvis_gemini_api_key');
+    if (!apiKey) return null;
+
+    const courseInfo = loadedCoursePoints.length > 0
+      ? `업로드된 코스 진행: ${document.getElementById('course-remain-dist').textContent}, ${document.getElementById('course-upcoming-climb').textContent}`
+      : '코스 파일 미로드(자유 주행)';
+
+    const woStatus = appMode === 'indoor'
+      ? `실내 즈위프트 워크아웃 현재 구간: ${document.getElementById('wo-step-name').textContent}, 목표 ${document.getElementById('wo-target-w').textContent}, 남은시간 ${document.getElementById('wo-step-remain').textContent}`
+      : `야외 GPS 라이딩: 누적거리 ${telemetry.totalDistKm.toFixed(2)}km, 고도 ${telemetry.altitude || 0}m, 경사도 ${telemetry.gradePct}%, 속도 ${telemetry.speedKph}km/h (${courseInfo})`;
+
+    const systemInstruction = `당신은 'FTP 240W 프로젝트'의 전담 사이클링 코치 '꿀비스'입니다. 기본 AI가 아니라 아래 프로젝트 절대 기준치와 주기화 프로토콜에 입각해 코칭하세요.
+[프로젝트 공식 기준치] 공식 FTP 197W (차기 단기 목표 205W+ · 최종 목표 240W 대비 82.1%), LTHR 147bpm, HRmax 173bpm, 실측 체중 76.9kg(목표 72.0kg), 최종 대회: 2027-04-03 고성공룡나라 그란폰도 B코스 118.8km(핵심 업힐 2.49km 평균 9.4% · 옥천사 벤치마크 PR 16:41).
+[주기화 & 코칭 규칙] 월·수·토 역치 집중 주기화, 진성 Z4 역치 누적 확대, 수면부채/컨디션 유연 스왑, 1초 FIT 페달링 대칭(88~92rpm, 오른발 1시→2시 밀어주기 유지).
+[말투 및 즉석 코칭 원칙 — 매우 중요] 정해진 템플릿을 읊지 말고, 방금 전달받은 실시간 센서 수치·남은 시간·지형·컨디션 맥락을 종합해 실제 팀 카(Team Car) 코치가 그 순간에 딱 필요한 한마디를 즉석에서 건네듯 자연스럽고 살아있는 구어체로 말하세요. 아래 [직전 코칭 발화 기록]과 문장 구조나 표현이 겹치지 않게 이어가며, 2~3문장 이내로 핵심 이유와 행동 지침을 명확히 전달하세요. 특수기호(*, #)는 절대 쓰지 마세요.
+[직전 코칭 발화 기록 (중복 회피 및 대화 맥락 유지)] ${JSON.stringify(recentCoachUtterances.slice(-5))}
+[최신 리포트 동기화 데이터] 날짜:${REPORT_CONTEXT.dateStr}, 준비도:${REPORT_CONTEXT.readiness}, HRV:${REPORT_CONTEXT.hrv}ms, 피트니스(CTL):${REPORT_CONTEXT.ctl}/피로도(ATL):${REPORT_CONTEXT.atl}/밸런스(TSB):${REPORT_CONTEXT.tsb}, 수면부채:${REPORT_CONTEXT.sleepDebt}, 오늘코치노트:${REPORT_CONTEXT.note}
+[현재 실시간 주행 상태] ${woStatus}
+[5분 간격 누적 주행 흐름] ${JSON.stringify(rideFlowHistory.slice(-6))}`;
+
+    const candidateModels = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+    const preferredModel = localStorage.getItem('kkulvis_gemini_model');
+    const orderedModels = preferredModel
+      ? [preferredModel, ...candidateModels.filter(m => m !== preferredModel)]
+      : candidateModels;
+
+    for (const modelName of orderedModels) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ parts: [{ text: userPrompt }] }]
+          })
+        });
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (text) {
+          localStorage.setItem('kkulvis_gemini_model', modelName);
+          return text.replace(/[*#_`]/g, '').trim();
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  async function runLiveBriefing(triggerType) {
+    const snap = summarizeBucket();
+    const prompt = triggerType === 'scheduled'
+      ? `[상황: ${snap.minute}분 경과 정기 흐름 브리핑] 최근 구간 평균 파워 ${snap.avgPwr}W, 심박 ${snap.avgHr}bpm, 효율지수 ${snap.ef}, 케이던스 ${snap.avgCad}rpm, 누적 거리 ${snap.distKm}km입니다. 앞선 주행 흐름과 데일리 리포트 컨디션, 남은 워크아웃/코스를 종합해 지금 시점에 가장 필요한 전략을 즉석에서 2~3문장으로 코칭해주세요.`
+      : `[상황: 라이더의 즉시 전략 요청] 현재 실시간 파워 ${telemetry.power}W, 심박 ${telemetry.hr}bpm, 케이던스 ${telemetry.cadence}rpm, 경과 ${snap.minute}분입니다. 지금 당장 퍼포먼스를 높이기 위한 페이스·페달링 조언을 2문장으로 해주세요.`;
+
+    const aiReply = await callGeminiCoach(prompt);
+    if (aiReply) {
+      speakVoice(aiReply);
+      return;
+    }
+
+    // API 키 미연결 시 최소한의 실시간 수치 데이터 요약만 안내
+    const fallbackMsg = appMode === 'indoor'
+      ? `${snap.minute}분 경과, 평균 ${snap.avgPwr || 0}와트, 심박 ${snap.avgHr || '--'}비피엠, 효율지수 ${snap.ef || '--'}입니다. Gemini API 키를 연결하시면 상황별 즉석 AI 코칭이 활성화됩니다.`
+      : `${snap.minute}분 경과, 누적 ${snap.distKm}킬로미터, 평균 심박 ${snap.avgHr || '--'}비피엠, 현재 경사도 ${telemetry.gradePct}퍼센트입니다.`;
+    speakVoice(fallbackMsg);
+  }
+
+  function startVoiceConversation() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      addCoachLog('⚠️ 현재 브라우저는 음성 인식을 지원하지 않습니다. 하단 텍스트 입력창을 이용해 주세요.');
+      runLiveBriefing('manual');
+      return;
+    }
+
+    const rec = new SpeechRec();
+    rec.lang = 'ko-KR';
+    rec.interimResults = false;
+
+    const btn = document.getElementById('btn-voice-talk');
+    btn.textContent = '👂 듣는 중...';
+    speakVoice('네, 무전 연결되었습니다. 말씀하세요.');
+
+    rec.onresult = async (e) => {
+      const userSpeech = e.results[0][0].transcript;
+      addCoachLog(`🗣️ <b>나:</b> "${userSpeech}"`);
+      btn.textContent = '🤔 분석 중...';
+
+      const aiAns = await callGeminiCoach(`라이더의 실시간 음성 질문: "${userSpeech}". 현재 실시간 파워 ${telemetry.power}W, 심박 ${telemetry.hr}bpm, 경과 ${Math.floor(elapsedSec / 60)}분 상황을 반영해 즉시 실행할 수 있는 답을 2~3문장으로 말해주세요.`);
+      if (aiAns) {
+        speakVoice(aiAns);
+      } else {
+        speakVoice(`질문 확인했습니다. 현재 파워 ${telemetry.power}와트, 심박 ${telemetry.hr} 기준으로 오늘 준비도 ${REPORT_CONTEXT.readiness}에 맞춰 역치 심박 ${REPORT_CONTEXT.lthr}을 넘기지 않는 선에서 페이스를 조절하세요.`);
+      }
+      btn.textContent = '🎙️ 즉시 무전';
+    };
+
+    rec.onerror = () => {
+      btn.textContent = '🎙️ 즉시 무전';
+      addCoachLog('⚠️ 음성이 인식되지 않았습니다. 다시 눌러 말씀해 주세요.');
+    };
+
+    rec.onend = () => {
+      btn.textContent = '🎙️ 즉시 무전';
+    };
+
+    setTimeout(() => { try { rec.start(); } catch (e) {} }, 900);
+  }
+
+  async function handleTextQuestion(e) {
+    e.preventDefault();
+    const inp = document.getElementById('chat-input');
+    const q = inp.value.trim();
+    if (!q) return;
+    inp.value = '';
+    addCoachLog(`💬 <b>나:</b> ${q}`);
+
+    const aiAns = await callGeminiCoach(`라이더의 실시간 질문: "${q}". 현재 파워 ${telemetry.power}W, 심박 ${telemetry.hr}bpm, 경과 ${Math.floor(elapsedSec / 60)}분 및 데일리 리포트 백데이터를 근거로 명확하게 코칭하세요.`);
+    if (aiAns) {
+      speakVoice(aiAns);
+    } else {
+      speakVoice(`현재 파워 ${telemetry.power}와트, 심박 ${telemetry.hr}비피엠 기준입니다. Gemini API 키를 연결하시면 더욱 상세한 맞춤형 전략 대화가 가능합니다.`);
+    }
+  }
+
+  // =========================================================================
+  // 8. 핸즈프리 호출어 모드 ("꿀비스" / "코치야" 상시 대기)
+  // =========================================================================
+  function toggleHandsFreeWakeWord() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      addCoachLog('⚠️ 이 브라우저는 연속 음성 인식을 지원하지 않습니다. [🎙️ 즉시 무전] 버튼을 사용해 주세요.');
+      return;
+    }
+    handsFreeActive = !handsFreeActive;
+    const btn = document.getElementById('btn-handsfree');
+    if (handsFreeActive) {
+      btn.textContent = '🎧 핸즈프리: ON';
+      btn.className = 'py-3 px-2 rounded-xl font-extrabold text-[11px] sm:text-xs text-slate-950 bg-amber-400 shadow flex items-center justify-center gap-1';
+      speakVoice('핸즈프리 모드를 켰습니다. 이제 버튼을 누르지 않고 꿀비스라고 부르신 뒤 말씀하시면 바로 대답합니다.');
+      startWakeWordListener();
+    } else {
+      btn.textContent = '🎧 핸즈프리: OFF';
+      btn.className = 'py-3 px-2 rounded-xl font-extrabold text-[11px] sm:text-xs text-amber-200 bg-amber-500/15 border border-amber-500/40 flex items-center justify-center gap-1';
+      if (wakeWordRec) { try { wakeWordRec.stop(); } catch (e) {} wakeWordRec = null; }
+      speakVoice('핸즈프리 호출어 모드를 종료했습니다.');
+    }
+  }
+
+  function startWakeWordListener() {
+    if (!handsFreeActive) return;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    wakeWordRec = new SpeechRec();
+    wakeWordRec.lang = 'ko-KR';
+    wakeWordRec.continuous = true;
+    wakeWordRec.interimResults = false;
+
+    wakeWordRec.onresult = async (e) => {
+      const lastRes = e.results[e.results.length - 1][0].transcript.trim();
+      if (lastRes.includes('꿀비스') || lastRes.includes('코치')) {
+        const cleanedQ = lastRes.replace(/꿀비스|코치야|코치/g, '').trim();
+        if (cleanedQ.length > 1) {
+          addCoachLog(`🎧 <b>핸즈프리 질문:</b> "${lastRes}"`);
+          const ans = await callGeminiCoach(`라이더가 핸즈프리로 질문했습니다: "${cleanedQ}". 현재 파워 ${telemetry.power}W, 심박 ${telemetry.hr}bpm 기준으로 2문장 이내로 즉시 코칭하세요.`);
+          speakVoice(ans || `네, 현재 파워 ${telemetry.power}와트, 심박 ${telemetry.hr}비피엠입니다. 역치 심박 ${REPORT_CONTEXT.lthr} 이하로 리듬을 지키세요.`);
+        } else {
+          startVoiceConversation();
+        }
+      }
+    };
+
+    wakeWordRec.onend = () => {
+      if (handsFreeActive) setTimeout(() => { try { wakeWordRec.start(); } catch (e) {} }, 400);
+    };
+
+    try { wakeWordRec.start(); } catch (e) {}
+  }
+
+  // =========================================================================
+  // 9. GitHub 저장소 최신 리포트 & 오늘 날짜 워크아웃 자동 동기화
+  // =========================================================================
+  async function syncFromGitHubAuto(silent = false) {
+    const btn = document.getElementById('btn-gh-sync');
+    if (btn) btn.textContent = '⏳ 동기화 중...';
+    const rawUrl = 'https://raw.githubusercontent.com/aroven850306-bit/fitness-data-sync/main/unified_coaching_state.json';
+
+    try {
+      const res = await fetch(rawUrl + '?t=' + Date.now());
+      if (!res.ok) throw new Error('저장소 접근 불가');
+      const state = await res.json();
+
+      if (state.as_of_date) {
+        const daysKor = ['일', '월', '화', '수', '목', '금', '토'];
+        const dObj = new Date(state.as_of_date);
+        const dayKor = !isNaN(dObj) ? daysKor[dObj.getDay()] : '';
+        REPORT_CONTEXT.dateStr = dayKor ? `${state.as_of_date} (${dayKor})` : state.as_of_date;
+      }
+      if (state.baselines?.official_ftp_watts) REPORT_CONTEXT.ftp = state.baselines.official_ftp_watts;
+      if (state.baselines?.official_lthr_bpm) REPORT_CONTEXT.lthr = state.baselines.official_lthr_bpm;
+      if (state.layer1_daily) {
+        const g = state.layer1_daily.effective_grade || 'B';
+        const sc = state.layer1_daily.effective_score || 75.6;
+        REPORT_CONTEXT.readiness = `${g}등급 ${sc}점`;
+        REPORT_CONTEXT.hrv = state.layer1_daily.hrv_today || REPORT_CONTEXT.hrv;
+        REPORT_CONTEXT.sleepDebt = `${state.layer1_daily.sleep_debt_3d_hours ?? 1.2}h`;
+        REPORT_CONTEXT.note = state.layer1_daily.readiness_status || REPORT_CONTEXT.note;
+      }
+      if (state.training_balance_latest) {
+        REPORT_CONTEXT.ctl = state.training_balance_latest.ctl;
+        REPORT_CONTEXT.atl = state.training_balance_latest.atl;
+        REPORT_CONTEXT.tsb = state.training_balance_latest.tsb;
+      }
+
+      autoSelectTodayWorkout(REPORT_CONTEXT.dateStr, REPORT_CONTEXT.readiness);
+      localStorage.setItem('kkulvis_report_context', JSON.stringify(REPORT_CONTEXT));
+      applyReportContextToUI();
+      if (btn) btn.textContent = '✅ 최신 동기화됨';
+      if (!silent) {
+        speakVoice(`${REPORT_CONTEXT.dateStr} 최신 리포트 자동 동기화를 완료했습니다. 준비도는 ${REPORT_CONTEXT.readiness}, 오늘 추천 워크아웃은 ${document.getElementById('wo-step-name').textContent}부터 시작합니다.`);
+      }
+    } catch (err) {
+      if (btn) btn.textContent = '🔄 최신 리포트 동기화';
+      if (!silent) {
+        addCoachLog(`ℹ️ GitHub 저장소가 비공개이거나 오프라인 상태입니다. 내장된 최신 SSOT(${REPORT_CONTEXT.dateStr} · ${REPORT_CONTEXT.readiness}) 기준으로 코칭합니다.`);
+      }
+    }
+  }
+
+  function autoSelectTodayWorkout(dateStr, readinessStr) {
+    const presetSel = document.getElementById('workout-preset');
+    const isLowCond = readinessStr.includes('C') || readinessStr.includes('D');
+    if (isLowCond) {
+      presetSel.value = 'recovery_50';
+    } else if (dateStr.includes('(월)') || dateStr.includes('(수)')) {
+      presetSel.value = 'z4_threshold';
+    } else if (dateStr.includes('(금)')) {
+      presetSel.value = 'vo2max_4x3';
+    } else if (dateStr.includes('(토)')) {
+      presetSel.value = 'sat_endurance_ss';
+    } else {
+      presetSel.value = 'z2_base_torque';
+    }
+    loadPresetWorkout(presetSel.value);
+  }
+
+  // =========================================================================
+  // 10. 음성 출력(TTS) & 로그 출력 & 모달 관리
+  // =========================================================================
+  function speakVoice(text) {
+    recentCoachUtterances.push(text);
+    if (recentCoachUtterances.length > 8) recentCoachUtterances.shift();
+    addCoachLog(`🤖 <b>꿀비스:</b> ${text}`);
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      utter.rate = 1.05;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
+  }
+
+  function addCoachLog(htmlMsg) {
+    const box = document.getElementById('coach-log');
+    const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+    const secs = String(elapsedSec % 60).padStart(2, '0');
+    const row = document.createElement('div');
+    row.className = 'text-slate-200 border-b border-slate-800/70 pb-2';
+    row.innerHTML = `<span class="text-emerald-400 font-bold tabular mr-1.5">[${mins}:${secs}]</span>${htmlMsg}`;
+    box.prepend(row);
+  }
+
+  function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  function updateApiKeyBadge(connected) {
+    const btn = document.getElementById('api-status-btn');
+    if (connected) {
+      btn.textContent = '🟢 Gemini 실시간 연동됨';
+      btn.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300';
+      document.getElementById('api-test-result').textContent = '상태: ✅ API 키 저장 및 실시간 연동 완료';
+      document.getElementById('api-test-result').className = 'text-[11px] text-emerald-400 mb-3 font-bold';
+    } else {
+      btn.textContent = '🔑 Gemini API 설정';
+      btn.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300';
+      document.getElementById('api-test-result').textContent = '상태: 미연결 (내장 스마트 코칭 엔진 작동 중)';
+      document.getElementById('api-test-result').className = 'text-[11px] text-slate-400 mb-3';
+    }
+  }
+
+  async function saveAndTestApiKey() {
+    const key = document.getElementById('gemini-api-key').value.trim();
+    if (!key) return;
+    localStorage.setItem('kkulvis_gemini_api_key', key);
+    document.getElementById('api-test-result').textContent = '상태: 🔄 Gemini 3.5 Flash Lite 서버 실시간 통신 확인 중...';
+
+    const candidateModels = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+    let lastErrorMsg = '응답 오류';
+
+    for (const modelName of candidateModels) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${key}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: '한 문장으로 "꿀비스 실시간 코칭 서버 연결 완료!"라고 답해주세요.' }] }] })
+        });
+        const data = await res.json();
+        if (data?.candidates?.[0]?.content) {
+          localStorage.setItem('kkulvis_gemini_model', modelName);
+          updateApiKeyBadge(true);
+          speakVoice(`제미나이(${modelName}) API 실시간 연동 테스트에 성공했습니다! 이제 FTP 240W 프로젝트 기반 정밀 무전 코칭이 가동됩니다.`);
+          closeModal('api-modal');
+          return;
+        } else if (data?.error?.message) {
+          lastErrorMsg = data.error.message;
+        }
+      } catch (err) {
+        lastErrorMsg = err.message;
+      }
+    }
+
+    document.getElementById('api-test-result').textContent = `상태: ❌ 연결 실패 (${lastErrorMsg})`;
+    document.getElementById('api-test-result').className = 'text-[11px] text-rose-400 mb-3 font-bold';
+  }
+
+  function clearApiKey() {
+    localStorage.removeItem('kkulvis_gemini_api_key');
+    document.getElementById('gemini-api-key').value = '';
+    updateApiKeyBadge(false);
+  }
+
+  function importDailyReportHtml(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const htmlText = e.target.result;
+      const match = htmlText.match(/const\s+REPORT_DATA\s*=\s*(\{[\s\S]*?\});/);
+      if (match && match[1]) {
+        try {
+          const parsed = Function('"use strict";return (' + match[1] + ')')();
+          if (parsed.meta?.dateStr) REPORT_CONTEXT.dateStr = parsed.meta.dateStr;
+          if (parsed.baselines?.officialFtp) REPORT_CONTEXT.ftp = parsed.baselines.officialFtp;
+          if (parsed.baselines?.officialLthr) REPORT_CONTEXT.lthr = parsed.baselines.officialLthr;
+          if (parsed.readiness?.gradeLabel) REPORT_CONTEXT.readiness = parsed.readiness.gradeLabel;
+          if (parsed.pmc) {
+            REPORT_CONTEXT.ctl = parsed.pmc.ctl;
+            REPORT_CONTEXT.atl = parsed.pmc.atl;
+            REPORT_CONTEXT.tsb = parsed.pmc.tsb;
+          }
+          autoSelectTodayWorkout(REPORT_CONTEXT.dateStr, REPORT_CONTEXT.readiness);
+          localStorage.setItem('kkulvis_report_context', JSON.stringify(REPORT_CONTEXT));
+          applyReportContextToUI();
+          speakVoice(`${REPORT_CONTEXT.dateStr} 데일리 마스터 리포트 백데이터 연동을 완료했습니다.`);
+          closeModal('report-modal');
+        } catch (err) {
+          addCoachLog(`⚠️ 리포트 파싱 오류: ${err.message}`);
+        }
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function saveManualReportData() {
+    REPORT_CONTEXT.ftp = parseInt(document.getElementById('inp-ftp').value, 10) || 197;
+    REPORT_CONTEXT.lthr = parseInt(document.getElementById('inp-lthr').value, 10) || 147;
+    REPORT_CONTEXT.readiness = document.getElementById('inp-readiness').value.trim() || 'B등급 75.6점';
+    REPORT_CONTEXT.note = document.getElementById('inp-coach-note').value.trim();
+    localStorage.setItem('kkulvis_report_context', JSON.stringify(REPORT_CONTEXT));
+    applyReportContextToUI();
+    speakVoice('데일리 리포트 백데이터가 업데이트되어 실시간 코칭 기준에 즉시 반영되었습니다.');
+    closeModal('report-modal');
+  }
+
+  function applyReportContextToUI() {
+    document.getElementById('rep-date').textContent = REPORT_CONTEXT.dateStr;
+    document.getElementById('rep-grade').textContent = REPORT_CONTEXT.readiness;
+    document.getElementById('rep-tsb').textContent = REPORT_CONTEXT.tsb >= 0 ? `+${REPORT_CONTEXT.tsb}` : REPORT_CONTEXT.tsb;
+    document.getElementById('inp-ftp').value = REPORT_CONTEXT.ftp;
+    document.getElementById('inp-lthr').value = REPORT_CONTEXT.lthr;
+    document.getElementById('inp-readiness').value = REPORT_CONTEXT.readiness;
+    document.getElementById('inp-coach-note').value = REPORT_CONTEXT.note;
+  }
+</script>
+</body>
+</html>
