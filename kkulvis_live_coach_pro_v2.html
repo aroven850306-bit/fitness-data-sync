@@ -854,11 +854,14 @@
     }
   }
 
-  // 음성 무전 (즉시 무전 + 듀얼 호출어 2단계 완벽 복구)
+  // 음성 무전 (v5.6: 2.2초 침묵 대기 버퍼 + 문장 단위 TTS 큐로 중간 끊김 완벽 해결)
   let isCoachSpeaking = false, pttRecognition = null, isPttListening = false;
-  let pttManualStopRequested = false, pttTranscriptBuffer = '';
+  let pttManualStopRequested = false, pttTranscriptBuffer = '', pttInterimBuffer = '';
   let handsFreeActive = false, handsFreeRec = null, handsFreeStage = 'wake';
   let handsFreeCmdTimer = null, ttsStartTimer = null, hfResumeTimer = null;
+  let hfCmdFinalBuffer = '', hfCmdInterimBuffer = '', hfSilenceTimer = null;
+  let ttsQueue = [];
+  window._activeUtterance = null; // 크롬 GC(가비지 컬렉션)로 인한 TTS 중간 끊김 방지용 전역 참조
 
   async function requestMicPermissionExplicitly(silent = false) {
     const btn = document.getElementById('btn-mic-perm');
@@ -890,14 +893,15 @@
     }
     const ok = await requestMicPermissionExplicitly(true);
     if (!ok) return;
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    stopCoachSpeech();
     try { handsFreeRec?.stop(); } catch (e) {}
     pttManualStopRequested = false;
     pttTranscriptBuffer = '';
+    pttInterimBuffer = '';
     isPttListening = true;
     btn.classList.add('mic-listening');
     btn.textContent = '🔴 완료 시 탭';
-    addCoachLog('🎙️ <b>즉시 무전 듣는 중...</b> 말씀 후 버튼을 다시 누르세요.');
+    addCoachLog('🎙️ <b>즉시 무전 듣는 중...</b> 편하게 끝까지 말씀하시고 버튼을 다시 누르세요.');
     startPttSeg();
   }
 
@@ -909,20 +913,28 @@
     pttRecognition.continuous = true;
     pttRecognition.interimResults = true;
     pttRecognition.onresult = (ev) => {
+      let interim = '';
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const txt = (ev.results[i][0].transcript || '').trim();
+        if (!txt) continue;
         if (ev.results[i].isFinal) {
-          pttTranscriptBuffer += ' ' + (ev.results[i][0].transcript || '');
+          pttTranscriptBuffer = (pttTranscriptBuffer + ' ' + txt).trim();
+        } else {
+          interim = (interim + ' ' + txt).trim();
         }
       }
+      pttInterimBuffer = interim;
     };
     pttRecognition.onerror = () => {};
     pttRecognition.onend = () => {
       if (isPttListening && !pttManualStopRequested) { setTimeout(startPttSeg, 150); return; }
-      const q = pttTranscriptBuffer.trim();
+      // 확정 텍스트 + 마지막 미확정(interim) 텍스트까지 모두 합쳐서 단어 누락 방지
+      const q = (pttTranscriptBuffer + ' ' + pttInterimBuffer).replace(/\s+/g, ' ').trim();
       pttTranscriptBuffer = '';
+      pttInterimBuffer = '';
       if (q) {
         addCoachLog(`🗣️ <b>질문:</b> "${q}"`);
-        requestRealtimeAiCoaching('RIDER_VOICE_QUESTION', q, 250);
+        requestRealtimeAiCoaching('RIDER_VOICE_QUESTION', q, 200);
       } else {
         addCoachLog('ℹ️ 인식된 음성이 없습니다. 다시 눌러 말씀해 주세요.');
         if (handsFreeActive) scheduleHandsFreeResume(600);
@@ -937,7 +949,10 @@
     if (!handsFreeActive && !(await requestMicPermissionExplicitly(true))) return;
     handsFreeActive = !handsFreeActive;
     handsFreeStage = 'wake';
+    hfCmdFinalBuffer = '';
+    hfCmdInterimBuffer = '';
     clearTimeout(handsFreeCmdTimer);
+    clearTimeout(hfSilenceTimer);
     updateHandsFreeButtonUI();
     if (handsFreeActive) {
       addCoachLog('🎧 핸즈프리 ON: <b>"꿀비스"</b> 또는 <b>"코치야"</b>라고 불러주세요.');
@@ -950,6 +965,7 @@
 
   function updateHandsFreeButtonUI() {
     const btn = document.getElementById('btn-handsfree');
+    if (!btn) return;
     if (!handsFreeActive) {
       btn.textContent = '🎧 호출어: OFF';
       btn.className = 'py-2.5 px-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-extrabold text-[11px]';
@@ -969,6 +985,24 @@
     }, ms);
   }
 
+  function finalizeHandsFreeCommand() {
+    clearTimeout(handsFreeCmdTimer);
+    clearTimeout(hfSilenceTimer);
+    const fullCmd = (hfCmdFinalBuffer + ' ' + hfCmdInterimBuffer).replace(/\s+/g, ' ').trim();
+    hfCmdFinalBuffer = '';
+    hfCmdInterimBuffer = '';
+    handsFreeStage = 'wake';
+    updateHandsFreeButtonUI();
+    try { handsFreeRec?.stop(); } catch (e) {}
+    if (fullCmd) {
+      addCoachLog(`🗣️ <b>명령 수신:</b> "${fullCmd}"`);
+      requestRealtimeAiCoaching('RIDER_VOICE_QUESTION', fullCmd, 200);
+    } else {
+      addCoachLog('ℹ️ 질문이 입력되지 않아 호출어 대기로 복귀했습니다.');
+      if (handsFreeActive) scheduleHandsFreeResume(500);
+    }
+  }
+
   function startHandsFreeLoop() {
     if (!handsFreeActive || isCoachSpeaking || isPttListening) return;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -978,48 +1012,58 @@
     handsFreeRec.interimResults = true;
 
     handsFreeRec.onresult = (ev) => {
-      let latest = '';
-      let isFinal = false;
-      for (let i = ev.resultIndex; i < ev.results.length; i++) {
-        latest += (ev.results[i][0].transcript || '');
-        if (ev.results[i].isFinal) isFinal = true;
-      }
-      const text = latest.replace(/\s+/g, ' ').trim();
-      if (!text) return;
-
       if (handsFreeStage === 'wake') {
+        let latest = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          latest += ' ' + (ev.results[i][0].transcript || '');
+        }
+        const text = latest.replace(/\s+/g, ' ').trim();
+        if (!text) return;
         const wakeRegex = /꿀비스|꿀비|굴비스|코치야|코치님|코치/;
         if (wakeRegex.test(text)) {
           addCoachLog(`🎧 <b>호출 감지:</b> "${text}"`);
           try { handsFreeRec.stop(); } catch (e) {}
           handsFreeStage = 'command';
+          hfCmdFinalBuffer = '';
+          hfCmdInterimBuffer = '';
+          clearTimeout(hfSilenceTimer);
           updateHandsFreeButtonUI();
           clearTimeout(handsFreeCmdTimer);
           handsFreeCmdTimer = setTimeout(() => {
             if (handsFreeActive && handsFreeStage === 'command' && !isCoachSpeaking) {
-              handsFreeStage = 'wake';
-              updateHandsFreeButtonUI();
-              addCoachLog('ℹ️ 질문 대기 시간이 지나 호출어 대기로 복귀했습니다.');
+              finalizeHandsFreeCommand();
             }
-          }, 12000);
-          speakVoice('네! 후니훈!', 200, () => {
+          }, 15000);
+          speakVoice('네! 후니훈!', 180, () => {
             if (handsFreeActive && handsFreeStage === 'command' && !isPttListening) {
-              scheduleHandsFreeResume(350);
+              scheduleHandsFreeResume(300);
             }
           });
         }
-      } else if (handsFreeStage === 'command' && isFinal) {
-        clearTimeout(handsFreeCmdTimer);
-        handsFreeStage = 'wake';
-        updateHandsFreeButtonUI();
-        try { handsFreeRec.stop(); } catch (e) {}
-        addCoachLog(`🗣️ <b>명령 수신:</b> "${text}"`);
-        requestRealtimeAiCoaching('RIDER_VOICE_QUESTION', text, 250);
+      } else if (handsFreeStage === 'command') {
+        // [핵심 개선] 바로 전송하지 않고 문장을 계속 누적한 뒤 2.2초 침묵 시 전송!
+        let interim = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const chunk = (ev.results[i][0].transcript || '').trim();
+          if (!chunk) continue;
+          if (ev.results[i].isFinal) {
+            hfCmdFinalBuffer = (hfCmdFinalBuffer + ' ' + chunk).trim();
+          } else {
+            interim = (interim + ' ' + chunk).trim();
+          }
+        }
+        hfCmdInterimBuffer = interim;
+        clearTimeout(hfSilenceTimer);
+        hfSilenceTimer = setTimeout(() => {
+          if (handsFreeActive && handsFreeStage === 'command') {
+            finalizeHandsFreeCommand();
+          }
+        }, 2200);
       }
     };
     handsFreeRec.onerror = () => {};
     handsFreeRec.onend = () => {
-      if (handsFreeActive && !isCoachSpeaking && !isPttListening) scheduleHandsFreeResume(350);
+      if (handsFreeActive && !isCoachSpeaking && !isPttListening) scheduleHandsFreeResume(300);
     };
     try { handsFreeRec.start(); } catch (e) {}
   }
@@ -1033,30 +1077,49 @@
     requestRealtimeAiCoaching('RIDER_VOICE_QUESTION', q, 150);
   }
 
-  function speakVoice(text, delayMs = 250, onDone = null) {
-    addCoachLog(`🍯🤖 <b>꿀비스:</b> ${text}`);
-    if (!('speechSynthesis' in window)) { onDone?.(); return; }
+  function stopCoachSpeech() {
     clearTimeout(ttsStartTimer);
     clearTimeout(hfResumeTimer);
-    window.speechSynthesis.cancel();
+    ttsQueue = [];
+    window._activeUtterance = null;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    isCoachSpeaking = false;
+  }
+
+  function splitIntoSentences(text) {
+    const cleaned = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!cleaned) return [];
+    const parts = cleaned.match(/[^.!?]+[.!?]*/g) || [cleaned];
+    return parts.map(s => s.trim()).filter(Boolean);
+  }
+
+  function speakVoice(text, delayMs = 200, onDone = null) {
+    addCoachLog(`🍯🤖 <b>꿀비스:</b> ${text}`);
+    if (!('speechSynthesis' in window)) { onDone?.(); return; }
+    stopCoachSpeech();
     try { handsFreeRec?.stop(); } catch (e) {}
     isCoachSpeaking = true;
-    ttsStartTimer = setTimeout(() => {
-      const u = new SpeechSynthesisUtterance(text);
+    ttsQueue = splitIntoSentences(text);
+
+    const playNext = () => {
+      if (!ttsQueue.length) {
+        window._activeUtterance = null;
+        isCoachSpeaking = false;
+        if (onDone) onDone();
+        else if (handsFreeActive && !isPttListening) scheduleHandsFreeResume(450);
+        return;
+      }
+      const chunk = ttsQueue.shift();
+      const u = new SpeechSynthesisUtterance(chunk);
       u.lang = 'ko-KR';
       u.rate = 1.02;
-      u.onend = () => {
-        isCoachSpeaking = false;
-        if (onDone) onDone();
-        else if (handsFreeActive && !isPttListening) scheduleHandsFreeResume(500);
-      };
-      u.onerror = () => {
-        isCoachSpeaking = false;
-        if (onDone) onDone();
-        else if (handsFreeActive && !isPttListening) scheduleHandsFreeResume(500);
-      };
+      window._activeUtterance = u; // GC 방지
+      u.onend = () => { setTimeout(playNext, 60); };
+      u.onerror = () => { setTimeout(playNext, 60); };
       window.speechSynthesis.speak(u);
-    }, delayMs);
+    };
+
+    ttsStartTimer = setTimeout(playNext, delayMs);
   }
 
   function addCoachLog(htmlMsg) {
@@ -1092,7 +1155,7 @@
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: usr }] }], generationConfig: { temperature: 0.7, maxOutputTokens: 200 } })
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: usr }] }], generationConfig: { temperature: 0.7, maxOutputTokens: 450 } })
         });
         if (!res.ok) continue;
         const data = await res.json();
@@ -1105,11 +1168,35 @@
 
   // BLE / GPS / 모달
   async function connectBLE(type) {
-    if (!navigator.bluetooth) { addCoachLog('⚠️ Web Bluetooth 미지원 브라우저입니다.'); return; }
-    const map = { hr: { svc: 'heart_rate', ch: 'heart_rate_measurement', id: 'btn-ble-hr', label: '심박' }, pwr: { svc: 'cycling_power', ch: 'cycling_power_measurement', id: 'btn-ble-pwr', label: '파워' }, cad: { svc: 'cycling_speed_and_cadence', ch: 'csc_measurement', id: 'btn-ble-cad', label: '케이던스' } };
+    if (!navigator.bluetooth) {
+      addCoachLog('⚠️ 현재 앱/브라우저 환경에서 Web Bluetooth를 지원하지 않습니다. <b>크롬(Chrome) 브라우저</b>에서 직접 열어 연결해 주세요.');
+      return;
+    }
+    const map = {
+      hr: { svc: 'heart_rate', ch: 'heart_rate_measurement', id: 'btn-ble-hr', label: '심박' },
+      pwr: { svc: 'cycling_power', ch: 'cycling_power_measurement', id: 'btn-ble-pwr', label: '파워' },
+      cad: { svc: 'cycling_speed_and_cadence', ch: 'csc_measurement', id: 'btn-ble-cad', label: '케이던스' }
+    };
     const cfg = map[type];
+    addCoachLog(`🔍 ${cfg.label} 블루투스 센서 검색 창을 여는 중...`);
     try {
-      const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [cfg.svc] }], optionalServices: ['cycling_power', 'cycling_speed_and_cadence', 'heart_rate'] });
+      let dev;
+      try {
+        // 1차: 표준 사이클링 서비스 필터로 검색
+        dev = await navigator.bluetooth.requestDevice({
+          filters: [{ services: [cfg.svc] }],
+          optionalServices: ['cycling_power', 'cycling_speed_and_cadence', 'heart_rate', 'battery_service']
+        });
+      } catch (firstErr) {
+        // 사용자가 직접 취소를 누른 게 아니면 모든 블루투스 기기 표시로 재시도
+        if (firstErr && firstErr.name === 'NotFoundError') throw firstErr;
+        addCoachLog(`ℹ️ 표준 필터 실패(${firstErr.name}) → 전체 블루투스 기기 목록으로 다시 엽니다.`);
+        dev = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: ['cycling_power', 'cycling_speed_and_cadence', 'heart_rate', 'battery_service']
+        });
+      }
+
       const srv = await dev.gatt.connect();
       const ch = await (await srv.getPrimaryService(cfg.svc)).getCharacteristic(cfg.ch);
       await ch.startNotifications();
@@ -1133,36 +1220,9 @@
       });
       document.getElementById(cfg.id).textContent = `✅ ${dev.name || cfg.label}`;
       speakVoice(`${cfg.label} 센서 연결 완료.`);
-    } catch (e) { addCoachLog(`ℹ️ BLE 안내: ${e.message}`); }
-  }
-
-  function startGpsTracking() {
-    if (!navigator.geolocation || gpsWatchId !== null) return;
-    gpsWatchId = navigator.geolocation.watchPosition((pos) => {
-      const { latitude, longitude, altitude, speed } = pos.coords;
-      if (speed !== null && !isNaN(speed)) telemetry.gpsSpeedKmh = +(speed * 3.6).toFixed(1);
-      if (telemetry.lat !== null) {
-        const d = haversineMeters(telemetry.lat, telemetry.lon, latitude, longitude);
-        if (d >= 4 && d < 200) {
-          telemetry.distanceKm = +(telemetry.distanceKm + d / 1000).toFixed(2);
-          if (altitude !== null && telemetry.altitude !== null) {
-            const de = altitude - telemetry.altitude;
-            if (de > 0) telemetry.elevGainM = Math.round(telemetry.elevGainM + de);
-            telemetry.gradePct = +(telemetry.gradePct * 0.6 + ((de / d) * 100) * 0.4).toFixed(1);
-          }
-        }
-      }
-      telemetry.lat = latitude; telemetry.lon = longitude;
-      if (altitude !== null) telemetry.altitude = altitude;
-      if (outdoorMap && riderMarker) {
-        riderMarker.setLatLng([latitude, longitude]);
-        trackCoords.push([latitude, longitude]);
-        trackPolyline?.setLatLngs(trackCoords);
-        if (trackCoords.length === 1) outdoorMap.setView([latitude, longitude], 15);
-      }
-      document.getElementById('out-grade').textContent = `${telemetry.gradePct.toFixed(1)}%`;
-      document.getElementById('out-dist-elev').textContent = `${telemetry.distanceKm.toFixed(1)}km / +${telemetry.elevGainM}m`;
-    }, () => {}, { enableHighAccuracy: true, maximumAge: 2000 });
+    } catch (e) {
+      addCoachLog(`⚠️ BLE 연결 실패(${e.name || '오류'}): ${e.message}`);
+    }
   }
 
   async function syncLatestReportFromGitHub(silent = false) {
@@ -1176,7 +1236,7 @@
       if (tb.ctl) document.getElementById('srp-ctl').textContent = tb.ctl;
       if (tb.atl) document.getElementById('srp-atl').textContent = tb.atl;
       if (tb.tsb) document.getElementById('srp-tsb').textContent = tb.tsb;
-      reportContext.readinessText = `상태 ${l1.effective_grade || 'HOLD'} · CTL ${tb.ctl || '30.9'} / ATL ${tb.atl || '35.2'} / TSB ${tb.tsb || '-4.3'}`;
+      reportContext.readinessText = `준비도 ${l1.effective_grade || 'B'}등급(${l1.effective_score || '75.6'}점) · CTL ${tb.ctl || '30.9'} / ATL ${tb.atl || '35.2'} / TSB ${tb.tsb || '-4.3'}`;
       document.getElementById('report-sync-summary').textContent = `✅ ${reportContext.readinessText}`;
       document.getElementById('srp-note').textContent = reportContext.readinessText;
       if (btn) btn.textContent = '✅ 완료';
