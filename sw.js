@@ -1,5 +1,5 @@
-// 꿀비스 라이브 코치 Pro v5.8 - PWABuilder & 오프라인 캐시용 서비스 워커
-const CACHE_NAME = 'kkulvis-pro-v5-8';
+// 꿀비스 라이브 코치 Pro v5.9 - PWABuilder & 오프라인 캐시용 서비스 워커
+const CACHE_NAME = 'kkulvis-pro-v5-9';
 const ASSETS_TO_CACHE = [
   './kkulvis_live_coach_pro_v2.html',
   './manifest.json'
@@ -21,11 +21,9 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// 네트워크 우선 전략 (항상 최신 코치 앱/리포트를 불러오되 오프라인 시 캐시 사용)
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url;
-  // 외부 API(Gemini, GitHub Raw, OSM 지도 타일)는 캐시하지 않고 바로 통신
   if (url.includes('googleapis.com') || url.includes('raw.githubusercontent.com') || url.includes('openstreetmap.org')) {
     return;
   }
