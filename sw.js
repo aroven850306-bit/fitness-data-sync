@@ -1,5 +1,5 @@
-// 꿀비스 라이브 코치 Pro v5.1 - PWABuilder & 오프라인 캐시용 서비스 워커
-const CACHE_NAME = 'kkulvis-pro-v5-1';
+// 꿀비스 라이브 코치 Pro v5.8 - PWABuilder & 오프라인 캐시용 서비스 워커
+const CACHE_NAME = 'kkulvis-pro-v5-8';
 const ASSETS_TO_CACHE = [
   './kkulvis_live_coach_pro_v2.html',
   './manifest.json'
