@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#07090e" />
+  <title>🍯🤖 꿀비스 라이브 코치 Pro v5.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Leaflet GPS 지도 (야외 라이딩 현재 위치 & 코스 시각화) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 4%, rgba(168, 85, 247, 0.13) 0%, transparent 42%),
+        #07090e;
+      color: #f8fafc;
+      margin: 0;
+      padding: 10px 10px 56px;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: rgba(15, 20, 32, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    #outdoor-map {
+      width: 100%;
+      height: 240px;
+      border-radius: 14px;
+      z-index: 1;
+      background: #0f172a;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+      70% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    .mic-listening {
+      animation: pulseRing 1.4s infinite;
+      background: linear-gradient(90deg, #e11d48, #be123c) !important;
+      border-color: #fda4af !important;
+    }
+    .handsfree-command {
+      animation: pulseRing 1.4s infinite;
+      background: linear-gradient(90deg, #f59e0b, #d97706) !important;
+      border-color: #fde68a !important;
+      color: #07090e !important;
+    }
+  </style>
+</head>
+<body class="max-w-xl mx-auto">
+
+  <!-- 상단 슬림 헤더 & KST 한국 시간 배지 -->
+  <header class="glass-card rounded-2xl p-3 mb-2.5 border-sky-500/35">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-base font-black tracking-tight text-white">🍯🤖 꿀비스 Pro</span>
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-400/50 text-purple-200">v5.0</span>
+          <span id="badge-week-phase" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/45 text-sky-200">2주차 확장기</span>
+        </div>
+        <p id="kst-clock-bar" class="text-[11px] text-slate-300 font-semibold mt-0.5 tabular-nums">
+          🇰🇷 KST 기준 시각 불러오는 중...
+        </p>
+      </div>
+      <div class="flex flex-col items-end gap-1">
+        <span id="badge-run-status" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-800 border border-slate-600 text-slate-300">⏸ 대기 중</span>
+        <span id="badge-climb-mode" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/60 text-amber-200">⛰️ CLIMB MODE ON</span>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-1.5 mt-2 pt-2 border-t border-slate-800/80 text-[10px]">
+      <span id="report-sync-summary" class="text-emerald-300 font-semibold truncate">✅ 12/17 B등급(75.6점) · CTL 30.4 / ATL 32.0 / TSB -1.6</span>
+      <span id="bg-keepalive-badge" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-slate-400 font-bold">백그라운드 대기</span>
+    </div>
+  </header>
+
+  <!-- 3대 통합 내비게이션 탭 (실내 코칭 / 야외 & 지도 / 센서 & 설정) -->
+  <nav class="grid grid-cols-3 gap-1.5 mb-2.5">
+    <button type="button" id="tab-indoor" onclick="switchMode('indoor')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs border transition bg-sky-500/20 border-sky-400 text-white shadow-lg">
+      🏠 실내 코칭
+    </button>
+    <button type="button" id="tab-outdoor" onclick="switchMode('outdoor')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs border transition bg-slate-900/85 border-slate-700/80 text-slate-400">
+      🗺️ 야외 &amp; 지도
+    </button>
+    <button type="button" id="tab-settings" onclick="switchMode('settings')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs border transition bg-slate-900/85 border-slate-700/80 text-slate-400">
+      ⚙️ 센서 &amp; 설정
+    </button>
+  </nav>
+
+  <!-- [공통 주행 뷰] 실내 코칭 / 야외 & 지도에서 항상 보이는 실시간 계기판 & 3버튼 컨트롤 -->
+  <div id="ride-common-area">
+    <section class="glass-card rounded-2xl p-3 mb-2.5 border-sky-500/25">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="telemetry-panel-title" class="text-xs font-extrabold text-sky-300">📊 실시간 실내 계기판</span>
+        <span id="elapsed-clock" class="tabular-nums font-black text-sky-300 text-sm">00:00:00</span>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5">
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2 text-center">
+          <div class="text-[9px] font-bold text-slate-400">⚡ 파워</div>
+          <div id="metric-power" class="text-2xl font-black text-sky-300 tabular-nums leading-tight">--</div>
+          <div id="metric-power-sub" class="text-[9px] text-slate-400 truncate">Z1 회복</div>
+        </div>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2 text-center">
+          <div class="text-[9px] font-bold text-slate-400">❤️ 심박</div>
+          <div id="metric-hr" class="text-2xl font-black text-rose-300 tabular-nums leading-tight">--</div>
+          <div id="metric-hr-sub" class="text-[9px] text-slate-400 truncate">--%</div>
+        </div>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2 text-center">
+          <div class="text-[9px] font-bold text-slate-400">🔄 케이던스</div>
+          <div id="metric-cadence" class="text-2xl font-black text-amber-300 tabular-nums leading-tight">--</div>
+          <div class="text-[9px] text-slate-400 truncate">88~92</div>
+        </div>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2 text-center">
+          <div id="metric-4-label" class="text-[9px] font-bold text-slate-400">📈 효율 EF</div>
+          <div id="metric-4-val" class="text-2xl font-black text-emerald-300 tabular-nums leading-tight">--</div>
+          <div id="metric-4-sub" class="text-[9px] text-slate-400 truncate">P/HR</div>
+        </div>
+      </div>
+
+      <!-- 시작 / 일시정지 / 종료 3버튼 -->
+      <div class="grid grid-cols-3 gap-1.5 mt-2.5">
+        <button type="button" id="btn-ride-start" onclick="startRideSession()" class="py-2.5 px-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 text-white font-black text-xs shadow-lg">
+          ▶️ 라이딩 시작
+        </button>
+        <button type="button" id="btn-ride-pause" onclick="togglePauseRideSession()" disabled class="py-2.5 px-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-500 font-black text-xs transition">
+          ⏸ 일시정지
+        </button>
+        <button type="button" id="btn-ride-stop" onclick="stopRideSession()" disabled class="py-2.5 px-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-500 font-black text-xs transition">
+          ⏹️ 종료
+        </button>
+      </div>
+    </section>
+
+    <!-- [실내 전용] 보고서 연동 워크아웃 패널 -->
+    <section id="panel-indoor" class="glass-card rounded-2xl p-3 mb-2.5">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <label for="workout-preset" class="text-xs font-extrabold text-sky-300">📅 오늘의 보고서 연동 워크아웃</label>
+        <label class="cursor-pointer px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-200">
+          📂 .zwo 열기
+          <input type="file" accept=".zwo,.xml" class="hidden" onchange="handleZwoUpload(event)" />
+        </label>
+      </div>
+      <select id="workout-preset" onchange="loadPresetWorkout(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-white mb-2">
+        <option value="free_ride">🆓 [실내 프리라이딩] 자유 주행</option>
+      </select>
+      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span id="wo-step-name" class="text-xs font-extrabold text-emerald-300">🆓 실내 프리라이딩</span>
+          <span id="wo-step-target" class="text-[11px] font-bold text-sky-300">자율 파워 존</span>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1.5">
+          <span id="wo-step-progress-txt">유효 파워 달성 시간 기준 진행</span>
+          <span id="wo-step-remain" class="tabular-nums font-bold text-slate-200">경과 00:00</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="wo-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div id="wo-sync-controls" class="hidden grid grid-cols-3 gap-1.5 pt-2">
+          <button type="button" onclick="adjustWorkoutBlock(-1)" class="py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[10px] font-bold text-slate-300">◀ 이전 블록</button>
+          <button type="button" onclick="adjustWorkoutSec(15)" class="py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[10px] font-bold text-sky-300">+15초 싱크</button>
+          <button type="button" onclick="adjustWorkoutBlock(1)" class="py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[10px] font-bold text-slate-300">다음 블록 ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- [야외 전용] 실시간 GPS 지도 & 코스/클라임 모드 패널 -->
+    <section id="panel-outdoor" class="hidden glass-card rounded-2xl p-3 mb-2.5 border-amber-500/35">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-extrabold text-amber-300">🗺️ 실시간 GPS 위치 &amp; 코스 지도</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="centerMapOnMe()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-sky-200">
+            📍 내 위치
+          </button>
+          <label class="cursor-pointer px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-[10px] font-bold text-amber-200">
+            📂 .gpx/.tcx
+            <input type="file" accept=".gpx,.tcx,.xml" class="hidden" onchange="handleCourseUpload(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Leaflet 지도 컨테이너 -->
+      <div id="outdoor-map" class="mb-2 border border-slate-700/80"></div>
+
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-950/90 border border-slate-800 rounded-xl p-2 text-center">
+        <div>
+          <div class="text-[9px] text-slate-400">실시간 경사도</div>
+          <div id="out-grade" class="text-sm font-black text-amber-300 tabular-nums">0.0%</div>
+        </div>
+        <div>
+          <div class="text-[9px] text-slate-400">거리 / 상승고도</div>
+          <div id="out-dist-elev" class="text-[11px] font-extrabold text-slate-200 tabular-nums mt-0.5">0.0km / +0m</div>
+        </div>
+        <div>
+          <div class="text-[9px] text-slate-400">코스 대조</div>
+          <div id="out-course-status" class="text-[10px] font-bold text-sky-300 mt-0.5">자유 GPS 추적</div>
+        </div>
+      </div>
+      <p id="out-course-detail" class="text-[10px] text-slate-400 mt-1.5">경사도 4.8% 이상 진입 시 자동으로 클라임 모드가 켜지며 업힐 페이싱을 코칭합니다.</p>
+    </section>
+
+    <!-- [통합 무전 & 실시간 코칭 로그] 실내·야외 어디서나 한눈에 -->
+    <section class="glass-card rounded-2xl p-3 mb-2.5 border-indigo-500/30">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-extrabold text-indigo-200">📡 코치 무전 &amp; 실시간 코칭 로그</span>
+        <span id="last-model-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-sky-300">자동 하이브리드</span>
+      </div>
+
+      <!-- 무전 컨트롤 3버튼 -->
+      <div class="grid grid-cols-3 gap-1.5 mb-2">
+        <button type="button" id="btn-voice-talk" onclick="togglePushToTalkSession()" class="py-2.5 px-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 font-extrabold text-[11px]">
+          🎙️ 즉시 무전
+        </button>
+        <button type="button" id="btn-handsfree" onclick="toggleHandsFreeWakeWord()" class="py-2.5 px-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-extrabold text-[11px]">
+          🎧 호출어: OFF
+        </button>
+        <button type="button" onclick="triggerImmediateBriefing()" class="py-2.5 px-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/45 text-sky-200 font-extrabold text-[11px]">
+          📢 즉시 브리핑
+        </button>
+      </div>
+
+      <p class="text-[10px] text-slate-400 mb-2">💡 핸즈프리 ON 시 <strong class="text-amber-300">"꿀비스"</strong> 또는 <strong class="text-amber-300">"코치야"</strong>라고 부르면 대답 후 질문을 듣습니다.</p>
+
+      <div id="coach-log" class="h-44 overflow-y-auto bg-slate-950/95 border border-slate-800 rounded-xl p-2.5 text-xs space-y-2 mb-2">
+        <div class="text-slate-300 leading-relaxed">
+          <span class="text-sky-400 font-bold">[시스템 · v5.0]</span> <b>KST 한국 시간 고정</b>, <b>초고속 기본 엔진 + 심층 질문 자동 업그레이드</b>, <b>"꿀비스/코치야" 듀얼 호출어</b>, <b>야외 GPS 지도</b>, <b>무전·로그 통합 3탭 레이아웃</b>이 준비되었습니다.
+        </div>
+      </div>
+
+      <form onsubmit="handleTextQuestion(event)" class="flex gap-1.5">
+        <input type="text" id="text-question-input" placeholder="꿀비스/코치에게 질문 입력..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs">전송</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- [설정 탭] 센서 연결, API, 코칭 톤, AI 엔진, 브리핑 주기, 리포트 동기화 -->
+  <div id="panel-settings" class="hidden space-y-2.5">
+    <!-- 센서 & 마이크 -->
+    <section class="glass-card rounded-2xl p-3.5">
+      <h2 class="text-xs font-extrabold text-sky-300 mb-2">🔌 블루투스 센서 &amp; 마이크 권한</h2>
+      <div class="grid grid-cols-2 gap-2 mb-2">
+        <button type="button" onclick="connectBLE('hr')" id="btn-ble-hr" class="py-2.5 px-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 text-xs font-extrabold">
+          ❤️ 심박 BLE
+        </button>
+        <button type="button" onclick="connectBLE('pwr')" id="btn-ble-pwr" class="py-2.5 px-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-200 text-xs font-extrabold">
+          ⚡ 아씨오마/파워
+        </button>
+        <button type="button" onclick="connectBLE('cad')" id="btn-ble-cad" class="py-2.5 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-xs font-extrabold">
+          🔄 케이던스 BLE
+        </button>
+        <button type="button" onclick="requestMicPermissionExplicitly()" id="btn-mic-perm" class="py-2.5 px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 text-xs font-extrabold">
+          🎤 마이크 권한
+        </button>
+      </div>
+      <button type="button" id="btn-sim-toggle" onclick="toggleSimulation()" class="w-full py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-300 font-bold text-xs">
+        🧪 가상 센서 테스트: OFF
+      </button>
+    </section>
+
+    <!-- AI 두뇌 & 코칭 성향 & 주기 -->
+    <section class="glass-card rounded-2xl p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-extrabold text-purple-300">🧠 AI 엔진 &amp; 코칭 설정</h2>
+        <button type="button" onclick="openApiModal()" id="btn-api-status" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-extrabold text-[11px]">
+          🔑 Gemini API 설정
+        </button>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-400 mb-1">AI 두뇌 모드 (기본: 가벼운 고속 엔진 → 심층 질문 시 상위 모델)</label>
+        <select id="coach-model-tier" onchange="saveCoachModelTier(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-sky-200">
+          <option value="auto" selected>🤖 스마트 자동 (기본: 초고속 Lite ↔ 심층 질문: 상위 모델)</option>
+          <option value="fast">⚡ 초고속 고정 (Flash Lite 우선 · 지연 최소화)</option>
+          <option value="pro">🧠 정밀 코칭 고정 (상위 Flash 우선)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-400 mb-1">코칭 말투 / 톤</label>
+        <select id="coach-tone" onchange="saveCoachTone(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-amber-200">
+          <option value="concise" selected>담백함 (팀 카 무전 · 핵심만 간결)</option>
+          <option value="chatty">수다형 (친근하고 말 많은 동반자)</option>
+          <option value="perfectionist">완벽주의 (수치·자세·효율 분석)</option>
+          <option value="fiery">다혈질 (강한 텐션·추진력)</option>
+          <option value="hybrid">복합형 (상황별 자동 전환)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-400 mb-1">정기 자동 브리핑 주기</label>
+        <select id="brief-interval" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white">
+          <option value="60">1분마다 (테스트)</option>
+          <option value="180">3분마다</option>
+          <option value="300" selected>5분마다 (표준)</option>
+          <option value="600">10분마다</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- 데일리 마스터 리포트 동기화 & 브리핑 -->
+    <section class="glass-card rounded-2xl p-3.5 border-emerald-500/35">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <h2 class="text-xs font-extrabold text-emerald-300">📊 데일리 리포트 백데이터</h2>
+        <div class="flex gap-1.5">
+          <button type="button" onclick="openReportModal()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-[10px]">
+            📄 붙여넣기
+          </button>
+          <button type="button" onclick="syncLatestReportFromGitHub()" id="btn-sync-report" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/45 text-indigo-200 font-bold text-[10px]">
+            🔄 최신 동기화
+          </button>
+        </div>
+      </div>
+      <div id="srp-chips" class="flex flex-wrap gap-1.5 mb-2"></div>
+      <div class="grid grid-cols-3 gap-2 bg-slate-950/85 border border-slate-800 rounded-xl p-2 text-center mb-2">
+        <div><div class="text-[10px] text-slate-400">CTL</div><div id="srp-ctl" class="text-sm font-black text-sky-300 tabular-nums">30.4</div></div>
+        <div><div class="text-[10px] text-slate-400">ATL</div><div id="srp-atl" class="text-sm font-black text-amber-300 tabular-nums">32.0</div></div>
+        <div><div class="text-[10px] text-slate-400">TSB</div><div id="srp-tsb" class="text-sm font-black text-emerald-300 tabular-nums">-1.6</div></div>
+      </div>
+      <p id="srp-note" class="text-[11px] text-slate-300 leading-relaxed">2026-12-17 B등급(75.6점) · 수면부채 2.7h / HRV 25ms / RHR 54bpm · 12/16 진성 Z4 역치 완주(70.1분)</p>
+    </section>
+  </div>
+
+  <!-- Gemini API 설정 모달 -->
+  <div id="api-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl p-4 w-full max-w-md border-amber-400/40">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-sm font-black text-amber-300">🔑 Gemini API 실시간 연동 설정</h2>
+        <button type="button" onclick="closeApiModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-300 leading-relaxed mb-3">
+        Google AI Studio에서 발급받은 Gemini API 키를 입력하면 브라우저에 저장되며, 가벼운 고속 모델로 즉시 응답하고 깊은 분석이 필요할 때 상위 모델을 자동 사용합니다.
+      </p>
+      <input type="password" id="api-key-input" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white mb-2.5" />
+      <div id="api-test-status" class="text-[11px] text-slate-400 mb-3">상태: 대기 중</div>
+      <div class="flex gap-2">
+        <button type="button" onclick="saveAndTestApiKey()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">
+          저장 및 연결 테스트
+        </button>
+        <button type="button" onclick="clearApiKey()" class="px-3 py-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-200 font-bold text-xs">
+          삭제
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 데일리 마스터 리포트 붙여넣기 모달 -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl p-4 w-full max-w-md border-indigo-400/40">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-sm font-black text-indigo-300">📄 데일리 마스터 리포트 동기화</h2>
+        <button type="button" onclick="closeReportModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2">✕</button>
+      </div>
+      <label class="block w-full text-center cursor-pointer py-2 px-3 mb-2.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-xs font-bold text-indigo-200">
+        📂 리포트 파일(.html / .md) 선택
+        <input type="file" accept=".html,.htm,.md,.txt,.json" class="hidden" onchange="handleReportFileUpload(event)" />
+      </label>
+      <textarea id="report-paste-input" rows="5" placeholder="리포트 내용을 붙여넣으세요..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-[11px] text-white mb-2.5"></textarea>
+      <button type="button" onclick="applyPastedReport()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs">
+        분석 후 코칭 &amp; 워크아웃에 반영
+      </button>
+    </div>
+  </div>
+
+<script>
+  const APP_VERSION = 'v5.0';
+
+  // =========================================================================
+  // 0. 한국 표준시 (KST, Asia/Seoul) 유틸리티
+  // =========================================================================
+  function getKstDateParts() {
+    const now = new Date();
+    const fmt = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Seoul',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hour12: false
+    });
+    const parts = {};
+    fmt.formatToParts(now).forEach(p => { parts[p.type] = p.value; });
+    const wdMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    const wdKo = { 0: '일', 1: '월', 2: '화', 3: '수', 4: '목', 5: '금', 6: '토' };
+    const dayIdx = wdMap[parts.weekday] ?? now.getDay();
+    return {
+      dateStr: `${parts.year}-${parts.month}-${parts.day}`,
+      month: parseInt(parts.month, 10),
+      day: parseInt(parts.day, 10),
+      year: parseInt(parts.year, 10),
+      dayIdx,
+      dayKo: wdKo[dayIdx],
+      timeStr: `${parts.hour}:${parts.minute}:${parts.second}`
+    };
+  }
+
+  function updateKstClockBar() {
+    const el = document.getElementById('kst-clock-bar');
+    if (!el) return;
+    const k = getKstDateParts();
+    el.textContent = `🇰🇷 ${k.dateStr} (${k.dayKo}) ${k.timeStr} KST · FTP 197W · LTHR 147`;
+  }
+
+  // =========================================================================
+  // 1. FTP 240W 프로젝트 기준치 & 2026-12-17 리포트 동기화 백데이터
+  // =========================================================================
+  const PROJECT_BASELINES = {
+    officialFtp: 197,
+    nextTargetFtp: 205,
+    finalTargetFtp: 240,
+    lthr: 147,
+    hrMax: 173,
+    targetWeightKg: 72.0,
+    raceName: '2027-04-03 고성공룡나라 그란폰도 B코스 (118.8km / 2.49km · 9.4% 업힐)'
+  };
+
+  let reportContext = {
+    dateStr: '2026-12-17',
+    readinessText: '2026-12-17(목) 준비도 B등급(75.6점 · 강도 5~10% 하향 또는 세트 축소) · 수면부채 2.7h / HRV 25ms / RHR 54bpm · CTL 30.4 / ATL 32.0 / TSB -1.6',
+    detailSnippet: '',
+    completedWorkoutIds: ['wed_threshold'],
+    weeklyFocus: 'FTP 240W 1차 도약 블록 (공식 FTP 197W → 차기 205W+)'
+  };
+
+  let currentMode = 'indoor';
+  let rideState = 'idle';
+  let isRunning = false;
+  let isPaused = false;
+  let isSimulating = false;
+  let totalElapsedSec = 0;
+  let mainTimer = null;
+  let wakeLockObj = null;
+  let silentAudioCtx = null;
+  let silentOsc = null;
+
+  let telemetry = {
+    power: 0, hr: 0, cadence: 0, gpsSpeedKmh: 0, gradePct: 0,
+    distanceKm: 0, elevGainM: 0, lat: null, lon: null, altitude: null
+  };
+
+  let bucket = { power: [], hr: [], cadence: [], speed: [] };
+  let flowHistory = [];
+  let recentCoachUtterances = [];
+
+  let lastPwrCrankRevs = null, lastPwrCrankEventTime = null;
+  let lastCscCrankRevs = null, lastCscCrankEventTime = null;
+  let lastHrWarnTime = 0, lastPowerDevWarnTime = 0, powerDeviationSec = 0;
+  let isClimbModeActive = false, belowClimbSec = 0, lastClimbChangeTime = 0;
+
+  // =========================================================================
+  // 2. 보고서 일치 워크아웃 블루프린트 (월·수·토 핵심 주기화)
+  // =========================================================================
+  function buildReportAlignedWorkouts() {
+    return {
+      free_ride: {
+        id: 'free_ride',
+        name: '실내 프리라이딩 (자유 주행)',
+        isFreeRide: true,
+        steps: []
+      },
+      mon_threshold: {
+        id: 'mon_threshold',
+        name: '[월] 진성 Z4 역치 지속주 3×12분 (193~199W)',
+        isFreeRide: false,
+        steps: [
+          { name: '1단계 워밍업', dur: 720, targetW: 120, cad: 90, isMain: false },
+          { name: '2단계 Z4 역치 1세트', dur: 720, targetW: 193, cad: 90, isMain: true },
+          { name: '3단계 불완전 회복 1', dur: 240, targetW: 100, cad: 85, isMain: false },
+          { name: '4단계 Z4 역치 2세트', dur: 720, targetW: 196, cad: 90, isMain: true },
+          { name: '5단계 불완전 회복 2', dur: 240, targetW: 100, cad: 85, isMain: false },
+          { name: '6단계 Z4 역치 3세트', dur: 720, targetW: 199, cad: 90, isMain: true },
+          { name: '7단계 쿨다운', dur: 480, targetW: 105, cad: 85, isMain: false }
+        ]
+      },
+      tue_z2_torque: {
+        id: 'tue_z2_torque',
+        name: '[화] Z2 유산소 베이스 + 업힐 토크 드릴 3×3분',
+        isFreeRide: false,
+        steps: [
+          { name: '1단계 워밍업', dur: 600, targetW: 105, cad: 86, isMain: false },
+          { name: '2단계 Z2 유산소 베이스', dur: 1920, targetW: 122, cad: 88, isMain: false },
+          { name: '3단계 토크 드릴 1세트', dur: 180, targetW: 148, cad: 68, isMain: true },
+          { name: '4단계 회복 1', dur: 120, targetW: 102, cad: 86, isMain: false },
+          { name: '5단계 토크 드릴 2세트', dur: 180, targetW: 148, cad: 68, isMain: true },
+          { name: '6단계 회복 2', dur: 120, targetW: 102, cad: 86, isMain: false },
+          { name: '7단계 토크 드릴 3세트', dur: 180, targetW: 148, cad: 68, isMain: true },
+          { name: '8단계 쿨다운', dur: 600, targetW: 98, cad: 84, isMain: false }
+        ]
+      },
+      wed_threshold: {
+        id: 'wed_threshold',
+        name: '[수] 진성 Z4 역치 / 오버-언더 (70분)',
+        isFreeRide: false,
+        steps: [
+          { name: '1단계 워밍업', dur: 720, targetW: 120, cad: 90, isMain: false },
+          { name: '2단계 Z4 역치 1세트', dur: 600, targetW: 190, cad: 90, isMain: true },
+          { name: '3단계 회복 1', dur: 240, targetW: 98, cad: 85, isMain: false },
+          { name: '4단계 Z4 역치 2세트', dur: 600, targetW: 194, cad: 90, isMain: true },
+          { name: '5단계 회복 2', dur: 240, targetW: 98, cad: 85, isMain: false },
+          { name: '6단계 Z4 역치 3세트', dur: 600, targetW: 197, cad: 90, isMain: true },
+          { name: '7단계 쿨다운', dur: 900, targetW: 105, cad: 85, isMain: false }
+        ]
+      },
+      thu_recovery: {
+        id: 'thu_recovery',
+        name: '[목] Z1~Z2 능동 회복 순환 50분 (110W · B등급 권장)',
+        isFreeRide: false,
+        steps: [
+          { name: '1단계 워밍업 스핀', dur: 600, targetW: 98, cad: 88, isMain: false },
+          { name: '2단계 Z1~Z2 회복 순환', dur: 1920, targetW: 110, cad: 90, isMain: false },
+          { name: '3단계 쿨다운 정리', dur: 480, targetW: 95, cad: 86, isMain: false }
+        ]
+      },
+      fri_opener: {
+        id: 'fri_opener',
+        name: '[금] Z1~Z2 스핀 25분 + 15초 가속 오픈 3회 (33분)',
+        isFreeRide: false,
+        steps: [
+          { name: '1단계 가벼운 Z1~Z2 스핀', dur: 1500, targetW: 112, cad: 90, isMain: false },
+          { name: '2단계 가속 오픈 1회', dur: 15, targetW: 245, cad: 100, isMain: true },
+          { name: '3단계 회복 1', dur: 45, targetW: 90, cad: 85, isMain: false },
+          { name: '4단계 가속 오픈 2회', dur: 15, targetW: 245, cad: 100, isMain: true },
+          { name: '5단계 회복 2', dur: 45, targetW: 90, cad: 85, isMain: false },
+          { name: '6단계 가속 오픈 3회', dur: 15, targetW: 245, cad: 100, isMain: true },
+          { name: '7단계 회복 3', dur: 45, targetW: 90, cad: 85, isMain: false },
+          { name: '8단계 쿨다운', dur: 300, targetW: 95, cad: 86, isMain: false }
+        ]
+      },
+      sat_endurance: {
+        id: 'sat_endurance',
+        name: '[토] 장거리 지구력 + 스윗스팟~역치 2×15분 (98분)',
+        isFreeRide: false,
+        steps: [
+          { name: '1단계 새벽 웜업 15분', dur: 900, targetW: 122, cad: 88, isMain: false },
+          { name: '2단계 Z2 지구력 30분', dur: 1800, targetW: 122, cad: 88, isMain: false },
+          { name: '3단계 스윗스팟/역치 1세트', dur: 900, targetW: 186, cad: 88, isMain: true },
+          { name: '4단계 회복 5분', dur: 300, targetW: 100, cad: 85, isMain: false },
+          { name: '5단계 스윗스팟/역치 2세트', dur: 900, targetW: 188, cad: 88, isMain: true },
+          { name: '6단계 Z2 10분 & 쿨다운', dur: 1080, targetW: 118, cad: 86, isMain: false }
+        ]
+      }
+    };
+  }
+
+  let PRESET_WORKOUTS = buildReportAlignedWorkouts();
+  let activeWorkout = PRESET_WORKOUTS.thu_recovery;
+  let currentStepIdx = 0, effectiveStepSec = 0;
+  let announcedStepStartIdx = -1, announcedStepTenSecIdx = -1;
+
+  // =========================================================================
+  // 3. 야외 Leaflet GPS 지도 상태
+  // =========================================================================
+  let outdoorMap = null;
+  let riderMarker = null;
+  let trackPolyline = null;
+  let trackCoords = [];
+  let coursePolyline = null;
+  let coursePoints = [];
+  let courseClimbs = [];
+  let announcedClimbIdx = -1;
+  let gpsWatchId = null;
+
+  function initOutdoorMap() {
+    if (outdoorMap || typeof L === 'undefined') return;
+    // 기본 중심: 창원 마산회원구 내서읍 (사용자 위치 기반)
+    const defaultLat = telemetry.lat ?? 35.2525;
+    const defaultLon = telemetry.lon ?? 128.5085;
+    outdoorMap = L.map('outdoor-map', { zoomControl: true }).setView([defaultLat, defaultLon], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OSM'
+    }).addTo(outdoorMap);
+
+    riderMarker = L.circleMarker([defaultLat, defaultLon], {
+      radius: 8, color: '#38bdf8', fillColor: '#0ea5e9', fillOpacity: 0.95, weight: 3
+    }).addTo(outdoorMap).bindPopup('내 현재 위치');
+
+    trackPolyline = L.polyline([], { color: '#38bdf8', weight: 4, opacity: 0.85 }).addTo(outdoorMap);
+  }
+
+  function centerMapOnMe() {
+    initOutdoorMap();
+    if (!outdoorMap) return;
+    if (telemetry.lat !== null && telemetry.lon !== null) {
+      outdoorMap.setView([telemetry.lat, telemetry.lon], 15);
+    } else {
+      addCoachLog('ℹ️ 아직 GPS 좌표를 수신 중입니다. 야외에서 위치 권한을 허용해 주세요.');
+      startGpsTracking();
+    }
+  }
+
+  // =========================================================================
+  // 4. 초고속 하이브리드 Gemini 엔진 라우팅 & 코칭 톤
+  // =========================================================================
+  const COACH_TONE_PROFILES = {
+    concise: { label: '담백함', prompt: '팀 카(Team Car) 코치처럼 담백하고 자연스러운 구어체 2~3문장으로 핵심만 간결하게 말하세요.' },
+    chatty: { label: '수다형', prompt: '친근하고 말 많은 동반자 코치 톤으로 다정하게 3문장으로 코칭하세요.' },
+    perfectionist: { label: '완벽주의', prompt: '1W, 1rpm, 1bpm 오차도 분석하는 치밀한 데이터 코치 톤으로 2~3문장 말하세요.' },
+    fiery: { label: '다혈질', prompt: '불같은 승부욕과 거침없는 텐션의 감독 톤(욕설 금지)으로 강하게 2~3문장 말하세요.' },
+    hybrid: { label: '복합형', prompt: '회복/워밍업엔 편안하게, 본 세트/업힐엔 날카롭게 2~3문장으로 코칭하세요.' }
+  };
+
+  function getSelectedCoachTone() {
+    const sel = document.getElementById('coach-tone');
+    return (sel && sel.value) || localStorage.getItem('kkulvis_coach_tone') || 'concise';
+  }
+  function saveCoachTone(k) {
+    localStorage.setItem('kkulvis_coach_tone', k);
+    addCoachLog(`🗣️ 코칭 톤 변경: <b>${COACH_TONE_PROFILES[k]?.label || k}</b>`);
+  }
+  function saveCoachModelTier(k) {
+    localStorage.setItem('kkulvis_coach_model_tier', k);
+    addCoachLog(`🧠 AI 두뇌 모드 변경: <b>${k}</b>`);
+  }
+
+  // 가벼운 고속 엔진 기본 -> 깊은 사고가 필요한 질문/상황만 상위 모델로 전환
+  function getSelectedModelChain(eventType = '', eventDetail = '') {
+    const sel = document.getElementById('coach-model-tier');
+    const tier = (sel && sel.value) || localStorage.getItem('kkulvis_coach_model_tier') || 'auto';
+
+    if (tier === 'fast') {
+      return { label: '초고속 고정', models: ['gemini-2.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'] };
+    }
+    if (tier === 'pro') {
+      return { label: '정밀 고정', models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash-lite'] };
+    }
+
+    // auto: 기본은 초고속 Lite, 깊은 사고 질문/업힐/심박 과부하만 상위 모델
+    const deepEvent = new Set(['CLIMB_MODE_ENTER', 'COURSE_CLIMB_AHEAD', 'HR_OVERLOAD']);
+    const deepKeywords = /왜|전략|분석|컨디션|몸상태|업힐|경사|페이스|피로|수면|hrv|회복|계획|스왑|조절|비교|예상/i;
+    const text = String(eventDetail || '');
+    const needsDeep = deepEvent.has(eventType) || (eventType === 'RIDER_VOICE_QUESTION' && (text.length >= 16 || deepKeywords.test(text)));
+
+    if (needsDeep) {
+      return { label: '자동 → 심층(Flash)', models: ['gemini-2.5-flash', 'gemini-2.5-flash-lite'] };
+    }
+    return { label: '자동 → 초고속(Lite)', models: ['gemini-2.5-flash-lite', 'gemini-2.5-flash'] };
+  }
+
+  // =========================================================================
+  // 5. 초기화 & 리포트 동기화
+  // =========================================================================
+  window.addEventListener('DOMContentLoaded', () => {
+    updateKstClockBar();
+    setInterval(updateKstClockBar, 1000);
+
+    const savedKey = localStorage.getItem('kkulvis_gemini_api_key');
+    if (savedKey) {
+      document.getElementById('api-key-input').value = savedKey;
+      updateApiButtonBadge(true);
+    }
+    const savedTone = localStorage.getItem('kkulvis_coach_tone');
+    if (savedTone && document.getElementById('coach-tone')) document.getElementById('coach-tone').value = savedTone;
+    const savedTier = localStorage.getItem('kkulvis_coach_model_tier');
+    if (savedTier && document.getElementById('coach-model-tier')) document.getElementById('coach-model-tier').value = savedTier;
+
+    renderAvailableWorkouts();
+    const defaultId = getAutoDefaultWorkoutId();
+    const sel = document.getElementById('workout-preset');
+    if (sel) sel.value = defaultId;
+    loadPresetWorkout(defaultId, true);
+    updateRideControlButtons();
+    renderReportChips(['B등급 75.6점', '수면부채 2.7h', 'HRV 25ms', 'FTP 197W']);
+
+    syncLatestReportFromGitHub(true);
+  });
+
+  // 화면이 다시 활성화될 때 백그라운드 유지(WakeLock) 재요청
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && rideState === 'running') {
+      enableBackgroundKeepAlive();
+    }
+  });
+
+  function getAutoDefaultWorkoutId() {
+    const k = getKstDateParts();
+    const map = { 1: 'mon_threshold', 2: 'tue_z2_torque', 3: 'wed_threshold', 4: 'thu_recovery', 5: 'fri_opener', 6: 'sat_endurance', 0: 'free_ride' };
+    return map[k.dayIdx] || 'free_ride';
+  }
+
+  function renderAvailableWorkouts() {
+    const sel = document.getElementById('workout-preset');
+    if (!sel) return;
+    PRESET_WORKOUTS = buildReportAlignedWorkouts();
+    const todayId = getAutoDefaultWorkoutId();
+    const order = ['mon_threshold', 'tue_z2_torque', 'wed_threshold', 'thu_recovery', 'fri_opener', 'sat_endurance', 'free_ride'];
+    const sorted = [todayId, ...order.filter(id => id !== todayId)];
+    sel.innerHTML = sorted.map(id => {
+      const wo = PRESET_WORKOUTS[id];
+      const prefix = id === todayId ? '⭐ [오늘 KST] ' : '';
+      return `<option value="${wo.id}">${prefix}${wo.name}</option>`;
+    }).join('');
+  }
+
+  function renderReportChips(chips) {
+    const el = document.getElementById('srp-chips');
+    if (!el) return;
+    el.innerHTML = chips.map(c => `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-slate-200">${c}</span>`).join('');
+  }
+
+  // =========================================================================
+  // 6. 탭 전환 (실내 코칭 / 야외 & 지도 / 센서 & 설정)
+  // =========================================================================
+  function switchMode(mode) {
+    currentMode = mode;
+    const isIn = mode === 'indoor';
+    const isOut = mode === 'outdoor';
+    const isSet = mode === 'settings';
+
+    document.getElementById('tab-indoor').className = isIn
+      ? 'py-2.5 px-2 rounded-xl font-extrabold text-xs border transition bg-sky-500/20 border-sky-400 text-white shadow-lg'
+      : 'py-2.5 px-2 rounded-xl font-extrabold text-xs border transition bg-slate-900/85 border-slate-700/80 text-slate-400';
+    document.getElementById('tab-outdoor').className = isOut
+      ? 'py-2.5 px-2 rounded-xl font-extrabold text-xs border transition bg-amber-500/20 border-amber-400 text-white shadow-lg'
+      : 'py-2.5 px-2 rounded-xl font-extrabold text-xs border transition bg-slate-900/85 border-slate-700/80 text-slate-400';
+    document.getElementById('tab-settings').className = isSet
+      ? 'py-2.5 px-2 rounded-xl font-extrabold text-xs border transition bg-purple-500/20 border-purple-400 text-white shadow-lg'
+      : 'py-2.5 px-2 rounded-xl font-extrabold text-xs border transition bg-slate-900/85 border-slate-700/80 text-slate-400';
+
+    document.getElementById('ride-common-area').classList.toggle('hidden', isSet);
+    document.getElementById('panel-indoor').classList.toggle('hidden', !isIn);
+    document.getElementById('panel-outdoor').classList.toggle('hidden', !isOut);
+    document.getElementById('panel-settings').classList.toggle('hidden', !isSet);
+
+    if (isIn) {
+      document.getElementById('telemetry-panel-title').textContent = '📊 실시간 실내 계기판';
+      document.getElementById('metric-4-label').textContent = '📈 효율 EF';
+      document.getElementById('metric-4-sub').textContent = 'P/HR';
+    } else if (isOut) {
+      document.getElementById('telemetry-panel-title').textContent = '⛰️ 실시간 야외 계기판';
+      document.getElementById('metric-4-label').textContent = '⛰️ 경사도';
+      document.getElementById('metric-4-val').textContent = `${telemetry.gradePct.toFixed(1)}%`;
+      document.getElementById('metric-4-sub').textContent = `${telemetry.gpsSpeedKmh.toFixed(1)} km/h`;
+      setTimeout(() => {
+        initOutdoorMap();
+        if (outdoorMap) outdoorMap.invalidateSize();
+      }, 100);
+      startGpsTracking();
+    }
+  }
+
+  // =========================================================================
+  // 7. 워크아웃 & 코스 파일 파서
+  // =========================================================================
+  function loadPresetWorkout(workoutId, silent = false) {
+    activeWorkout = PRESET_WORKOUTS[workoutId] || PRESET_WORKOUTS.free_ride;
+    currentStepIdx = 0; effectiveStepSec = 0;
+    announcedStepStartIdx = -1; announcedStepTenSecIdx = -1;
+    powerDeviationSec = 0;
+    updateWorkoutUI();
+    if (!silent) addCoachLog(`📅 워크아웃 선택: <b>${activeWorkout.name}</b>`);
+  }
+
+  function adjustWorkoutBlock(delta) {
+    if (activeWorkout.isFreeRide || !activeWorkout.steps.length) return;
+    currentStepIdx = Math.max(0, Math.min(activeWorkout.steps.length - 1, currentStepIdx + delta));
+    effectiveStepSec = 0; announcedStepStartIdx = -1; announcedStepTenSecIdx = -1;
+    updateWorkoutUI();
+  }
+  function adjustWorkoutSec(deltaSec) {
+    if (activeWorkout.isFreeRide || !activeWorkout.steps.length) return;
+    effectiveStepSec = Math.max(0, effectiveStepSec + deltaSec);
+    updateWorkoutUI();
+  }
+
+  function updateWorkoutUI() {
+    const nameEl = document.getElementById('wo-step-name');
+    const targetEl = document.getElementById('wo-step-target');
+    const progTxtEl = document.getElementById('wo-step-progress-txt');
+    const remainEl = document.getElementById('wo-step-remain');
+    const barEl = document.getElementById('wo-progress-bar');
+    const syncCtrl = document.getElementById('wo-sync-controls');
+
+    if (activeWorkout.isFreeRide || !activeWorkout.steps.length) {
+      nameEl.textContent = '🆓 실내 프리라이딩';
+      targetEl.textContent = getPowerZoneLabel(telemetry.power);
+      progTxtEl.textContent = '자유 주행 흐름·심박 효율 코칭';
+      remainEl.textContent = `경과 ${formatSec(totalElapsedSec)}`;
+      barEl.style.width = '100%';
+      syncCtrl.classList.add('hidden');
+      return;
+    }
+    syncCtrl.classList.remove('hidden');
+    const step = activeWorkout.steps[currentStepIdx];
+    const minValidW = Math.round(step.targetW * 0.88);
+    const pct = Math.min(100, Math.round((effectiveStepSec / Math.max(1, step.dur)) * 100));
+    nameEl.textContent = `[${currentStepIdx + 1}/${activeWorkout.steps.length}] ${step.name}`;
+    targetEl.textContent = `목표 ${step.targetW}W (${minValidW}W+)`;
+    progTxtEl.textContent = `유효 파워 달성 진행도 (${pct}%)`;
+    remainEl.textContent = `남은 시간 ${formatSec(Math.max(0, step.dur - effectiveStepSec))}`;
+    barEl.style.width = `${pct}%`;
+  }
+
+  function handleZwoUpload(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const xml = new DOMParser().parseFromString(e.target.result, 'text/xml');
+        const workoutEl = xml.querySelector('workout');
+        if (!workoutEl) throw new Error('workout 태그 없음');
+        const steps = [];
+        Array.from(workoutEl.children).forEach((node, idx) => {
+          const dur = parseInt(node.getAttribute('Duration') || '0', 10);
+          if (node.tagName === 'IntervalsT') {
+            const rep = parseInt(node.getAttribute('Repeat') || '1', 10);
+            for (let r = 1; r <= rep; r++) {
+              steps.push({ name: `인터벌 ${r}/${rep} 고강도`, dur: parseInt(node.getAttribute('OnDuration') || '60', 10), targetW: Math.round(parseFloat(node.getAttribute('OnPower') || '1') * 197), cad: 92, isMain: true });
+              steps.push({ name: `인터벌 ${r}/${rep} 회복`, dur: parseInt(node.getAttribute('OffDuration') || '60', 10), targetW: Math.round(parseFloat(node.getAttribute('OffPower') || '0.5') * 197), cad: 85, isMain: false });
+            }
+          } else if (dur > 0) {
+            const pLow = parseFloat(node.getAttribute('PowerLow') || node.getAttribute('Power') || '0.6');
+            const pHigh = parseFloat(node.getAttribute('PowerHigh') || pLow);
+            const avgW = Math.round(((pLow + pHigh) / 2) * 197);
+            steps.push({ name: `${idx + 1}단계 ${node.tagName}`, dur, targetW: avgW, cad: 90, isMain: avgW >= 175 });
+          }
+        });
+        activeWorkout = { id: 'custom_zwo', name: file.name.replace(/\.zwo$/i, ''), isFreeRide: false, steps };
+        currentStepIdx = 0; effectiveStepSec = 0; updateWorkoutUI();
+        addCoachLog(`📂 .zwo 로드 완료: <b>${activeWorkout.name}</b> (${steps.length}개 블록)`);
+      } catch (err) { addCoachLog(`⚠️ .zwo 오류: ${err.message}`); }
+    };
+    reader.readAsText(file);
+  }
+
+  function handleCourseUpload(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const xml = new DOMParser().parseFromString(e.target.result, 'text/xml');
+        const pts = [];
+        xml.querySelectorAll('trkpt').forEach(pt => {
+          const lat = parseFloat(pt.getAttribute('lat'));
+          const lon = parseFloat(pt.getAttribute('lon'));
+          const ele = parseFloat(pt.querySelector('ele')?.textContent || '0');
+          if (!isNaN(lat) && !isNaN(lon)) pts.push({ lat, lon, ele });
+        });
+        if (!pts.length) {
+          xml.querySelectorAll('Trackpoint').forEach(tp => {
+            const lat = parseFloat(tp.querySelector('LatitudeDegrees')?.textContent || 'NaN');
+            const lon = parseFloat(tp.querySelector('LongitudeDegrees')?.textContent || 'NaN');
+            const ele = parseFloat(tp.querySelector('AltitudeMeters')?.textContent || '0');
+            if (!isNaN(lat) && !isNaN(lon)) pts.push({ lat, lon, ele });
+          });
+        }
+        if (pts.length < 5) throw new Error('좌표 데이터 부족');
+        coursePoints = pts;
+        courseClimbs = detectCourseClimbs(pts);
+        document.getElementById('out-course-status').textContent = `코스 (${courseClimbs.length} 업힐)`;
+        document.getElementById('out-course-detail').textContent = `${file.name} 로드됨 · 주요 업힐 ${courseClimbs.length}개`;
+        initOutdoorMap();
+        if (outdoorMap) {
+          if (coursePolyline) outdoorMap.removeLayer(coursePolyline);
+          coursePolyline = L.polyline(pts.map(p => [p.lat, p.lon]), { color: '#f59e0b', weight: 4, opacity: 0.9 }).addTo(outdoorMap);
+          outdoorMap.fitBounds(coursePolyline.getBounds(), { padding: [20, 20] });
+        }
+        addCoachLog(`🗺️ 코스 지도 표시 완료: <b>${file.name}</b> (업힐 ${courseClimbs.length}구간)`);
+      } catch (err) { addCoachLog(`⚠️ 코스 파일 오류: ${err.message}`); }
+    };
+    reader.readAsText(file);
+  }
+
+  function detectCourseClimbs(pts) {
+    const climbs = []; let sIdx = null, distAcc = 0, eleAcc = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const d = haversineMeters(pts[i - 1].lat, pts[i - 1].lon, pts[i].lat, pts[i].lon);
+      const de = pts[i].ele - pts[i - 1].ele;
+      const g = d > 5 ? (de / d) * 100 : 0;
+      if (g >= 4.2) {
+        if (sIdx === null) { sIdx = i - 1; distAcc = 0; eleAcc = 0; }
+        distAcc += d; eleAcc += Math.max(0, de);
+      } else if (sIdx !== null) {
+        if (distAcc >= 350 && eleAcc >= 20) climbs.push({ lat: pts[sIdx].lat, lon: pts[sIdx].lon, lengthKm: +(distAcc / 1000).toFixed(2), avgGrade: +((eleAcc / distAcc) * 100).toFixed(1) });
+        sIdx = null;
+      }
+    }
+    return climbs;
+  }
+
+  // =========================================================================
+  // 8. 라이딩 제어 & 백그라운드 유지 (Wake Lock + 무음 오디오 + MediaSession)
+  // =========================================================================
+  function updateRideControlButtons() {
+    const sBtn = document.getElementById('btn-ride-start');
+    const pBtn = document.getElementById('btn-ride-pause');
+    const stBtn = document.getElementById('btn-ride-stop');
+    const badge = document.getElementById('badge-run-status');
+
+    if (rideState === 'idle') {
+      sBtn.disabled = false; sBtn.textContent = '▶️ 라이딩 시작';
+      pBtn.disabled = true; pBtn.textContent = '⏸ 일시정지';
+      stBtn.disabled = true;
+      badge.textContent = '⏸ 대기 중';
+      badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-800 border border-slate-600 text-slate-300';
+    } else if (rideState === 'running') {
+      sBtn.disabled = true; sBtn.textContent = '🟢 주행 중';
+      pBtn.disabled = false; pBtn.textContent = '⏸ 일시정지';
+      pBtn.className = 'py-2.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-black text-xs shadow-lg';
+      stBtn.disabled = false;
+      stBtn.className = 'py-2.5 px-2 rounded-xl bg-rose-600 text-white font-black text-xs shadow-lg';
+      badge.textContent = '🟢 코칭 중';
+      badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-200';
+    } else {
+      sBtn.disabled = true; sBtn.textContent = '⏸ 정지됨';
+      pBtn.disabled = false; pBtn.textContent = '▶️ 재개';
+      pBtn.className = 'py-2.5 px-2 rounded-xl bg-sky-500 text-white font-black text-xs shadow-lg';
+      stBtn.disabled = false;
+      badge.textContent = '⏸ 일시정지';
+      badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-200';
+    }
+  }
+
+  function startRideSession() {
+    if (rideState === 'running') return;
+    rideState = 'running'; isRunning = true; isPaused = false;
+    updateRideControlButtons();
+    enableBackgroundKeepAlive();
+    clearInterval(mainTimer);
+    mainTimer = setInterval(onOneSecondTick, 1000);
+    requestRealtimeAiCoaching('SESSION_START', `라이딩 시작 (${currentMode === 'indoor' ? activeWorkout.name : '야외 GPS 지도'})`);
+  }
+
+  function togglePauseRideSession() {
+    if (rideState === 'running') {
+      rideState = 'paused'; isPaused = true;
+      updateRideControlButtons();
+      speakVoice('라이딩을 일시정지합니다.');
+    } else if (rideState === 'paused') {
+      rideState = 'running'; isPaused = false;
+      updateRideControlButtons();
+      speakVoice('라이딩을 재개합니다.');
+    }
+  }
+
+  function stopRideSession() {
+    if (rideState === 'idle') return;
+    const min = Math.floor(totalElapsedSec / 60);
+    rideState = 'idle'; isRunning = false; isPaused = false;
+    clearInterval(mainTimer);
+    disableBackgroundKeepAlive();
+    updateRideControlButtons();
+    speakVoice(`수고하셨습니다! 총 ${min}분 라이딩을 종료합니다.`);
+  }
+
+  async function enableBackgroundKeepAlive() {
+    const bgBadge = document.getElementById('bg-keepalive-badge');
+    if ('wakeLock' in navigator) {
+      try { wakeLockObj = await navigator.wakeLock.request('screen'); } catch (e) {}
+    }
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx && !silentAudioCtx) {
+        silentAudioCtx = new AudioCtx();
+        silentOsc = silentAudioCtx.createOscillator();
+        const gain = silentAudioCtx.createGain();
+        gain.gain.value = 0.0001;
+        silentOsc.connect(gain);
+        gain.connect(silentAudioCtx.destination);
+        silentOsc.start();
+      } else if (silentAudioCtx && silentAudioCtx.state === 'suspended') {
+        silentAudioCtx.resume().catch(() => {});
+      }
+    } catch (e) {}
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: '꿀비스 라이브 코치 Pro v5.0',
+        artist: 'FTP 240W 프로젝트 · 실시간 무전',
+        album: '백그라운드 코칭 활성'
+      });
+    }
+    if (bgBadge) {
+      bgBadge.textContent = '🟢 백그라운드 활성';
+      bgBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-bold';
+    }
+  }
+
+  function disableBackgroundKeepAlive() {
+    const bgBadge = document.getElementById('bg-keepalive-badge');
+    if (wakeLockObj) { wakeLockObj.release().catch(() => {}); wakeLockObj = null; }
+    if (silentOsc) { try { silentOsc.stop(); } catch (e) {} silentOsc = null; }
+    if (silentAudioCtx) { silentAudioCtx.close().catch(() => {}); silentAudioCtx = null; }
+    if (bgBadge) {
+      bgBadge.textContent = '백그라운드 대기';
+      bgBadge.className = 'px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-slate-400 font-bold';
+    }
+  }
+
+  function toggleSimulation() {
+    isSimulating = !isSimulating;
+    const btn = document.getElementById('btn-sim-toggle');
+    btn.textContent = isSimulating ? '🧪 가상 센서 테스트: ON' : '🧪 가상 센서 테스트: OFF';
+    btn.className = isSimulating
+      ? 'w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-extrabold text-xs'
+      : 'w-full py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-300 font-bold text-xs';
+  }
+
+  function onOneSecondTick() {
+    if (isPaused || rideState !== 'running') return;
+    totalElapsedSec++;
+    document.getElementById('elapsed-clock').textContent = formatSec(totalElapsedSec);
+
+    if (isSimulating) {
+      const baseW = (currentMode === 'indoor' && !activeWorkout.isFreeRide && activeWorkout.steps[currentStepIdx])
+        ? activeWorkout.steps[currentStepIdx].targetW : 148;
+      telemetry.power = Math.max(0, Math.round(baseW + (Math.random() * 14 - 7)));
+      telemetry.hr = Math.round(126 + Math.min(24, (baseW - 110) * 0.22) + (Math.random() * 3 - 1.5));
+      telemetry.cadence = Math.round(90 + (Math.random() * 4 - 2));
+      telemetry.gpsSpeedKmh = +(28 + (Math.random() * 2 - 1)).toFixed(1);
+    }
+
+    if (telemetry.power > 0) bucket.power.push(telemetry.power);
+    if (telemetry.hr > 0) bucket.hr.push(telemetry.hr);
+    if (telemetry.cadence > 0) bucket.cadence.push(telemetry.cadence);
+
+    document.getElementById('metric-power').textContent = telemetry.power > 0 ? telemetry.power : '--';
+    document.getElementById('metric-power-sub').textContent = getPowerZoneLabel(telemetry.power);
+    document.getElementById('metric-hr').textContent = telemetry.hr > 0 ? telemetry.hr : '--';
+    document.getElementById('metric-hr-sub').textContent = telemetry.hr > 0 ? `${Math.round((telemetry.hr / 147) * 100)}%` : '--%';
+    document.getElementById('metric-cadence').textContent = telemetry.cadence > 0 ? telemetry.cadence : '--';
+
+    if (currentMode === 'indoor') {
+      const ef = (telemetry.power > 0 && telemetry.hr > 0) ? (telemetry.power / telemetry.hr).toFixed(2) : '--';
+      document.getElementById('metric-4-val').textContent = ef;
+      processIndoorWorkoutStep();
+    } else if (currentMode === 'outdoor') {
+      document.getElementById('metric-4-val').textContent = `${telemetry.gradePct.toFixed(1)}%`;
+      document.getElementById('metric-4-sub').textContent = `${telemetry.gpsSpeedKmh.toFixed(1)} km/h`;
+    }
+
+    const now = Date.now();
+    if (telemetry.hr >= PROJECT_BASELINES.lthr + 5 && (now - lastHrWarnTime > 90000)) {
+      lastHrWarnTime = now;
+      requestRealtimeAiCoaching('HR_OVERLOAD', `심박 ${telemetry.hr}bpm 도달 (LTHR 147 초과)`);
+    }
+
+    const intervalSec = parseInt(document.getElementById('brief-interval').value || '300', 10);
+    if (totalElapsedSec > 0 && totalElapsedSec % intervalSec === 0) triggerPeriodicBriefing();
+  }
+
+  function processIndoorWorkoutStep() {
+    if (activeWorkout.isFreeRide || !activeWorkout.steps.length) { updateWorkoutUI(); return; }
+    const step = activeWorkout.steps[currentStepIdx];
+    const minValidW = Math.round(step.targetW * 0.88);
+    if (effectiveStepSec === 0 && announcedStepStartIdx !== currentStepIdx) {
+      announcedStepStartIdx = currentStepIdx;
+      requestRealtimeAiCoaching('BLOCK_START', `[${step.name}] 시작 (목표 ${step.targetW}W)`);
+    }
+    if ((telemetry.power >= minValidW) || (step.targetW <= 115 && telemetry.power >= 65)) effectiveStepSec++;
+    if (effectiveStepSec >= step.dur) {
+      if (currentStepIdx < activeWorkout.steps.length - 1) { currentStepIdx++; effectiveStepSec = 0; }
+      else { activeWorkout = PRESET_WORKOUTS.free_ride; requestRealtimeAiCoaching('WORKOUT_COMPLETE', '전체 워크아웃 완주 완료!'); }
+    }
+    updateWorkoutUI();
+  }
+
+  // =========================================================================
+  // 9. 듀얼 호출어("꿀비스" / "코치야") 핸즈프리 & 즉시 무전 & TTS
+  // =========================================================================
+  let isCoachSpeaking = false, pttRecognition = null, isPttListening = false;
+  let pttManualStopRequested = false, pttTranscriptBuffer = '';
+  let handsFreeActive = false, handsFreeRec = null, handsFreeStage = 'wake';
+  let handsFreeCmdTimer = null, ttsStartTimer = null, hfResumeTimer = null;
+
+  async function requestMicPermissionExplicitly(silent = false) {
+    const btn = document.getElementById('btn-mic-perm');
+    if (!navigator.mediaDevices?.getUserMedia) return false;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(t => t.stop());
+      if (btn) btn.textContent = '✅ 마이크 허용';
+      if (!silent) addCoachLog('🎤 마이크 권한 승인 완료!');
+      return true;
+    } catch (e) {
+      if (btn) btn.textContent = '❌ 마이크 차단';
+      addCoachLog(`⚠️ 마이크 권한 거부(${e.name}). 브라우저 설정에서 마이크를 허용해 주세요.`);
+      return false;
+    }
+  }
+
+  async function togglePushToTalkSession() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { addCoachLog('⚠️ 음성 인식 미지원 브라우저입니다.'); return; }
+    const btn = document.getElementById('btn-voice-talk');
+    if (isPttListening) {
+      pttManualStopRequested = true; isPttListening = false;
+      btn.classList.remove('mic-listening'); btn.textContent = '🎙️ 즉시 무전';
+      try { pttRecognition?.stop(); } catch (e) {}
+      return;
+    }
+    if (!(await requestMicPermissionExplicitly(true))) return;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    try { handsFreeRec?.stop(); } catch (e) {}
+    pttManualStopRequested = false; pttTranscriptBuffer = ''; isPttListening = true;
+    btn.classList.add('mic-listening'); btn.textContent = '🔴 완료 시 탭';
+    startPttSeg();
+  }
+
+  function startPttSeg() {
+    if (!isPttListening || pttManualStopRequested) return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    pttRecognition = new SR(); pttRecognition.lang = 'ko-KR'; pttRecognition.continuous = true;
+    pttRecognition.onresult = (ev) => {
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        if (ev.results[i].isFinal) pttTranscriptBuffer += ' ' + (ev.results[i][0].transcript || '');
+      }
+    };
+    pttRecognition.onend = () => {
+      if (isPttListening && !pttManualStopRequested) { setTimeout(startPttSeg, 150); return; }
+      const q = pttTranscriptBuffer.trim(); pttTranscriptBuffer = '';
+      if (q) { addCoachLog(`🗣️ <b>질문:</b> "${q}"`); requestRealtimeAiCoaching('RIDER_VOICE_QUESTION', q, 500); }
+      else if (handsFreeActive) scheduleHandsFreeResume(600);
+    };
+    try { pttRecognition.start(); } catch (e) {}
+  }
+
+  async function toggleHandsFreeWakeWord() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { addCoachLog('⚠️ 핸즈프리 미지원 브라우저입니다.'); return; }
+    if (!handsFreeActive && !(await requestMicPermissionExplicitly(true))) return;
+    handsFreeActive = !handsFreeActive; handsFreeStage = 'wake';
+    clearTimeout(handsFreeCmdTimer); updateHandsFreeButtonUI();
+    if (handsFreeActive) {
+      addCoachLog('🎧 핸즈프리 ON: <b>"꿀비스"</b> 또는 <b>"코치야"</b>라고 불러주세요.');
+      scheduleHandsFreeResume(300);
+    } else {
+      try { handsFreeRec?.stop(); } catch (e) {}
+    }
+  }
+
+  function updateHandsFreeButtonUI() {
+    const btn = document.getElementById('btn-handsfree');
+    if (!handsFreeActive) {
+      btn.textContent = '🎧 호출어: OFF';
+      btn.className = 'py-2.5 px-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-extrabold text-[11px]';
+    } else if (handsFreeStage === 'command') {
+      btn.textContent = '🟡 듣는 중...';
+      btn.className = 'py-2.5 px-1.5 rounded-xl font-extrabold text-[11px] handsfree-command';
+    } else {
+      btn.textContent = '🎧 대기 중';
+      btn.className = 'py-2.5 px-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-[11px]';
+    }
+  }
+
+  function scheduleHandsFreeResume(ms = 600) {
+    clearTimeout(hfResumeTimer);
+    hfResumeTimer = setTimeout(() => {
+      if (handsFreeActive && !isCoachSpeaking && !isPttListening) startHandsFreeLoop();
+    }, ms);
+  }
+
+  function startHandsFreeLoop() {
+    if (!handsFreeActive || isCoachSpeaking || isPttListening) return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    handsFreeRec = new SR();
+    handsFreeRec.lang = 'ko-KR';
+    handsFreeRec.continuous = true;
+    handsFreeRec.interimResults = true;
+
+    handsFreeRec.onresult = (ev) => {
+      let latest = '';
+      let isFinal = false;
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        latest += (ev.results[i][0].transcript || '');
+        if (ev.results[i].isFinal) isFinal = true;
+      }
+      const text = latest.replace(/\s+/g, ' ').trim();
+      if (!text) return;
+
+      if (handsFreeStage === 'wake') {
+        // "꿀비스", "코치야", "코치", 유사 발음("꿀비", "굴비스")까지 폭넓게 감지
+        const wakeRegex = /꿀비스|꿀비|굴비스|코치야|코치님|코치/;
+        if (wakeRegex.test(text)) {
+          addCoachLog(`🎧 <b>호출 감지:</b> "${text}"`);
+          try { handsFreeRec.stop(); } catch (e) {}
+          handsFreeStage = 'command';
+          updateHandsFreeButtonUI();
+          clearTimeout(handsFreeCmdTimer);
+          handsFreeCmdTimer = setTimeout(() => {
+            if (handsFreeActive && handsFreeStage === 'command' && !isCoachSpeaking) {
+              handsFreeStage = 'wake'; updateHandsFreeButtonUI();
+            }
+          }, 12000);
+          speakVoice('네! 후니훈!', 250, () => {
+            if (handsFreeActive && handsFreeStage === 'command' && !isPttListening) scheduleHandsFreeResume(400);
+          });
+        }
+      } else if (handsFreeStage === 'command' && isFinal) {
+        clearTimeout(handsFreeCmdTimer);
+        handsFreeStage = 'wake'; updateHandsFreeButtonUI();
+        try { handsFreeRec.stop(); } catch (e) {}
+        addCoachLog(`🗣️ <b>명령:</b> "${text}"`);
+        requestRealtimeAiCoaching('RIDER_VOICE_QUESTION', text, 450);
+      }
+    };
+    handsFreeRec.onend = () => {
+      if (handsFreeActive && !isCoachSpeaking && !isPttListening) scheduleHandsFreeResume(400);
+    };
+    try { handsFreeRec.start(); } catch (e) {}
+  }
+
+  function handleTextQuestion(ev) {
+    ev.preventDefault();
+    const input = document.getElementById('text-question-input');
+    const q = input.value.trim(); if (!q) return;
+    input.value = '';
+    addCoachLog(`💬 <b>질문:</b> "${q}"`);
+    requestRealtimeAiCoaching('RIDER_VOICE_QUESTION', q, 150);
+  }
+
+  function speakVoice(text, delayMs = 300, onDone = null) {
+    addCoachLog(`🍯🤖 <b>꿀비스:</b> ${text}`);
+    recentCoachUtterances.push(text);
+    if (recentCoachUtterances.length > 4) recentCoachUtterances.shift();
+    if (!('speechSynthesis' in window)) { onDone?.(); return; }
+    clearTimeout(ttsStartTimer); clearTimeout(hfResumeTimer);
+    window.speechSynthesis.cancel();
+    try { handsFreeRec?.stop(); } catch (e) {}
+    isCoachSpeaking = true;
+    ttsStartTimer = setTimeout(() => {
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 1.02;
+      u.onend = () => { isCoachSpeaking = false; onDone ? onDone() : (handsFreeActive && !isPttListening && scheduleHandsFreeResume(550)); };
+      u.onerror = () => { isCoachSpeaking = false; handsFreeActive && !isPttListening && scheduleHandsFreeResume(600); };
+      window.speechSynthesis.speak(u);
+    }, delayMs);
+  }
+
+  function addCoachLog(htmlMsg) {
+    const box = document.getElementById('coach-log');
+    const div = document.createElement('div');
+    div.className = 'text-slate-200 leading-relaxed border-b border-slate-800/80 pb-1.5';
+    div.innerHTML = `<span class="text-sky-400 font-bold mr-1">[${Math.floor(totalElapsedSec / 60)}분]</span>${htmlMsg}`;
+    box.prepend(div);
+  }
+
+  // =========================================================================
+  // 10. 실시간 AI 무전 코칭 (초고속 기본 + 심층 질문 자동 업그레이드)
+  // =========================================================================
+  function triggerImmediateBriefing() { triggerPeriodicBriefing(true); }
+  function triggerPeriodicBriefing(manual = false) {
+    const avgP = bucket.power.length ? Math.round(avgArray(bucket.power)) : telemetry.power;
+    const avgH = bucket.hr.length ? Math.round(avgArray(bucket.hr)) : telemetry.hr;
+    const avgC = bucket.cadence.length ? Math.round(avgArray(bucket.cadence)) : telemetry.cadence;
+    const ef = (avgP > 0 && avgH > 0) ? +(avgP / avgH).toFixed(2) : 0;
+    const minNow = Math.max(1, Math.round(totalElapsedSec / 60));
+    flowHistory.push({ min: minNow, p: avgP, hr: avgH, c: avgC, ef });
+    if (flowHistory.length > 8) flowHistory.shift();
+    bucket = { power: [], hr: [], cadence: [], speed: [] };
+    requestRealtimeAiCoaching(manual ? 'MANUAL_BRIEFING' : 'PERIODIC_BRIEFING', `${minNow}분 평균 ${avgP}W, ${avgH}bpm, EF ${ef}, ${avgC}rpm`, 250);
+  }
+
+  async function requestRealtimeAiCoaching(eventType, eventDetail, delayMs = 350) {
+    const apiKey = (localStorage.getItem('kkulvis_gemini_api_key') || '').trim();
+    const minNow = Math.floor(totalElapsedSec / 60);
+    if (!apiKey) {
+      speakVoice(`${minNow}분 경과. 파워 ${telemetry.power}W, 심박 ${telemetry.hr}bpm. 설정 탭에서 Gemini API 키를 연결해 주세요.`, delayMs);
+      return;
+    }
+    const tone = COACH_TONE_PROFILES[getSelectedCoachTone()] || COACH_TONE_PROFILES.concise;
+    const chain = getSelectedModelChain(eventType, eventDetail);
+    const pill = document.getElementById('last-model-pill');
+    if (pill) pill.textContent = chain.label;
+
+    const kst = getKstDateParts();
+    const sys = `당신은 'FTP 240W 프로젝트' 전담 코치 '꿀비스'(라이더: 후니훈). 현재 시각 ${kst.dateStr}(${kst.dayKo}) ${kst.timeStr} KST. 공식 FTP 197W, LTHR 147bpm. 백데이터: ${reportContext.readinessText}. 말투[${tone.label}]: ${tone.prompt} 이모지·특수기호 금지.`;
+    const usr = `이벤트:${eventType} / 내용:${eventDetail} / ${minNow}분, 모드:${currentMode}, 워크아웃:${activeWorkout.name}, 파워:${telemetry.power}W, 심박:${telemetry.hr}bpm, 케이던스:${telemetry.cadence}rpm, 경사도:${telemetry.gradePct}%`;
+
+    for (const model of chain.models) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: usr }] }], generationConfig: { temperature: 0.7, maxOutputTokens: 200 } })
+        });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (reply) {
+          if (pill) pill.textContent = `${model}`;
+          speakVoice(reply.replace(/[*#_`]/g, '').trim(), delayMs);
+          return;
+        }
+      } catch (e) {}
+    }
+    speakVoice(`${minNow}분, 파워 ${telemetry.power}W, 심박 ${telemetry.hr}bpm. 리듬을 유지하세요.`, delayMs);
+  }
+
+  // =========================================================================
+  // 11. BLE, GPS, 리포트/API 모달, 유틸리티
+  // =========================================================================
+  async function connectBLE(type) {
+    if (!navigator.bluetooth) { addCoachLog('⚠️ Web Bluetooth 미지원 브라우저입니다.'); return; }
+    const map = {
+      hr: { svc: 'heart_rate', ch: 'heart_rate_measurement', id: 'btn-ble-hr', label: '심박' },
+      pwr: { svc: 'cycling_power', ch: 'cycling_power_measurement', id: 'btn-ble-pwr', label: '파워' },
+      cad: { svc: 'cycling_speed_and_cadence', ch: 'csc_measurement', id: 'btn-ble-cad', label: '케이던스' }
+    };
+    const cfg = map[type];
+    try {
+      const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [cfg.svc] }], optionalServices: ['cycling_power', 'cycling_speed_and_cadence', 'heart_rate'] });
+      const srv = await dev.gatt.connect();
+      const ch = await (await srv.getPrimaryService(cfg.svc)).getCharacteristic(cfg.ch);
+      await ch.startNotifications();
+      ch.addEventListener('characteristicvaluechanged', (ev) => {
+        const v = ev.target.value;
+        if (type === 'hr') telemetry.hr = (v.getUint8(0) & 1) ? v.getUint16(1, true) : v.getUint8(1);
+        else if (type === 'pwr') {
+          const fl = v.getUint16(0, true); telemetry.power = Math.max(0, v.getInt16(2, true));
+          if (fl & 0x0020) {
+            let off = 4 + ((fl & 1) ? 1 : 0) + ((fl & 4) ? 2 : 0) + ((fl & 16) ? 6 : 0);
+            if (v.byteLength >= off + 4) {
+              const revs = v.getUint16(off, true), tm = v.getUint16(off + 2, true);
+              if (lastPwrCrankRevs !== null) {
+                const dr = (revs - lastPwrCrankRevs + 65536) % 65536, dt = (tm - lastPwrCrankEventTime + 65536) % 65536;
+                if (dr > 0 && dt > 0) { const rpm = Math.round((dr / (dt / 1024)) * 60); if (rpm >= 20 && rpm <= 180) telemetry.cadence = rpm; }
+              }
+              lastPwrCrankRevs = revs; lastPwrCrankEventTime = tm;
+            }
+          }
+        }
+      });
+      document.getElementById(cfg.id).textContent = `✅ ${dev.name || cfg.label}`;
+      speakVoice(`${cfg.label} 센서 연결 완료.`);
+    } catch (e) { addCoachLog(`ℹ️ BLE 안내: ${e.message}`); }
+  }
+
+  function startGpsTracking() {
+    if (!navigator.geolocation || gpsWatchId !== null) return;
+    gpsWatchId = navigator.geolocation.watchPosition((pos) => {
+      const { latitude, longitude, altitude, speed } = pos.coords;
+      if (speed !== null && !isNaN(speed)) telemetry.gpsSpeedKmh = +(speed * 3.6).toFixed(1);
+      if (telemetry.lat !== null) {
+        const d = haversineMeters(telemetry.lat, telemetry.lon, latitude, longitude);
+        if (d >= 4 && d < 200) {
+          telemetry.distanceKm = +(telemetry.distanceKm + d / 1000).toFixed(2);
+          if (altitude !== null && telemetry.altitude !== null) {
+            const de = altitude - telemetry.altitude;
+            if (de > 0) telemetry.elevGainM = Math.round(telemetry.elevGainM + de);
+            telemetry.gradePct = +(telemetry.gradePct * 0.6 + ((de / d) * 100) * 0.4).toFixed(1);
+          }
+        }
+      }
+      telemetry.lat = latitude; telemetry.lon = longitude;
+      if (altitude !== null) telemetry.altitude = altitude;
+      if (outdoorMap && riderMarker) {
+        riderMarker.setLatLng([latitude, longitude]);
+        trackCoords.push([latitude, longitude]);
+        trackPolyline?.setLatLngs(trackCoords);
+        if (trackCoords.length === 1) outdoorMap.setView([latitude, longitude], 15);
+      }
+      document.getElementById('out-grade').textContent = `${telemetry.gradePct.toFixed(1)}%`;
+      document.getElementById('out-dist-elev').textContent = `${telemetry.distanceKm.toFixed(1)}km / +${telemetry.elevGainM}m`;
+    }, (err) => addCoachLog(`⚠️ GPS: ${err.message}`), { enableHighAccuracy: true, maximumAge: 2000 });
+  }
+
+  async function syncLatestReportFromGitHub(silent = false) {
+    const btn = document.getElementById('btn-sync-report');
+    if (btn) btn.textContent = '⏳ 중...';
+    try {
+      const res = await fetch(`https://raw.githubusercontent.com/aroven850306-bit/fitness-data-sync/main/unified_coaching_state.json?t=${Date.now()}`);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const l1 = data.layer1_daily || {}, tb = data.training_balance_latest || {};
+      if (tb.ctl) document.getElementById('srp-ctl').textContent = tb.ctl;
+      if (tb.atl) document.getElementById('srp-atl').textContent = tb.atl;
+      if (tb.tsb) document.getElementById('srp-tsb').textContent = tb.tsb;
+      reportContext.readinessText = `준비도 ${l1.effective_grade || 'B'}등급(${l1.effective_score || '75.6'}점) · CTL ${tb.ctl || '30.4'} / ATL ${tb.atl || '32.0'} / TSB ${tb.tsb || '-1.6'}`;
+      document.getElementById('report-sync-summary').textContent = `✅ ${reportContext.readinessText}`;
+      document.getElementById('srp-note').textContent = reportContext.readinessText;
+      if (btn) btn.textContent = '✅ 완료';
+      if (!silent) addCoachLog(`🔄 최신 리포트 동기화 완료: ${reportContext.readinessText}`);
+    } catch (e) {
+      if (btn) btn.textContent = '🔄 최신 동기화';
+      if (!silent) addCoachLog('ℹ️ 내장 2026-12-17 백데이터를 사용합니다.');
+    }
+  }
+
+  function openApiModal() { document.getElementById('api-modal').classList.remove('hidden'); }
+  function closeApiModal() { document.getElementById('api-modal').classList.add('hidden'); }
+  function openReportModal() { document.getElementById('report-modal').classList.remove('hidden'); }
+  function closeReportModal() { document.getElementById('report-modal').classList.add('hidden'); }
+  function updateApiButtonBadge(ok) {
+    const b = document.getElementById('btn-api-status');
+    b.textContent = ok ? '🟢 API 연동됨' : '🔑 Gemini API 설정';
+  }
+  async function saveAndTestApiKey() {
+    const key = document.getElementById('api-key-input').value.trim();
+    if (!key) return;
+    localStorage.setItem('kkulvis_gemini_api_key', key);
+    document.getElementById('api-test-status').textContent = '⏳ 테스트 중...';
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: '확인' }] }] })
+      });
+      if (res.ok) {
+        document.getElementById('api-test-status').innerHTML = '<span class="text-emerald-300 font-bold">✅ 연결 성공!</span>';
+        updateApiButtonBadge(true);
+      } else throw new Error('HTTP ' + res.status);
+    } catch (e) {
+      document.getElementById('api-test-status').innerHTML = `<span class="text-rose-300">❌ 실패 (${e.message})</span>`;
+      updateApiButtonBadge(false);
+    }
+  }
+  function clearApiKey() { localStorage.removeItem('kkulvis_gemini_api_key'); document.getElementById('api-key-input').value = ''; updateApiButtonBadge(false); }
+  function handleReportFileUpload(ev) {
+    const f = ev.target.files?.[0]; if (!f) return;
+    const r = new FileReader(); r.onload = (e) => { reportContext.detailSnippet = String(e.target.result || '').slice(0, 1000); closeReportModal(); addCoachLog(`📄 리포트 적용: ${f.name}`); };
+    r.readAsText(f);
+  }
+  function applyPastedReport() {
+    const t = document.getElementById('report-paste-input').value.trim();
+    if (t) { reportContext.detailSnippet = t.slice(0, 1000); closeReportModal(); addCoachLog('📄 붙여넣은 리포트가 반영되었습니다.'); }
+  }
+  function getPowerZoneLabel(w) {
+    const pct = w > 0 ? (w / 197) * 100 : 0;
+    if (pct < 56) return 'Z1 회복'; if (pct < 76) return 'Z2 지구력'; if (pct < 91) return 'Z3 템포';
+    if (pct < 106) return 'Z4 역치'; if (pct < 121) return 'Z5 VO₂'; return 'Z6+ 무산소';
+  }
+  function avgArray(arr) { return arr.reduce((a, b) => a + b, 0) / arr.length; }
+  function formatSec(sec) {
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return h > 0 ? `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+  function haversineMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000, dLat = ((lat2 - lat1) * Math.PI) / 180, dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+</script>
+</body>
+</html>
