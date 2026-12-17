@@ -1,0 +1,26 @@
+{
+  "name": "꿀비스 라이브 코치 Pro",
+  "short_name": "꿀비스 Pro",
+  "description": "FTP 240W 프로젝트 전담 실시간 사이클링 AI 무전 코치 (실내·야외 GPS 지도 겸용)",
+  "start_url": "./kkulvis_live_coach_pro_v2.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07090e",
+  "theme_color": "#07090e",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "https://placehold.co/192x192/0ea5e9/ffffff.png?text=KB",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://placehold.co/512x512/0ea5e9/ffffff.png?text=KKULVIS",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
