@@ -1307,7 +1307,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <span class="pill info" id="hdr-wkg-pill">실측 76.9kg (2.56 → 목표 3.33 W/kg)</span>
           <span class="pill purple" id="hdr-integrity-pill" data-tt-title="무결성 자가검증 엔진 (REPORT_DATA SSOT)" data-tt-body="공식 FTP 197.0W 단일 기준 · 금주(12/14~12/20) 수~일 목표 306.0 TSS (수 80.6 + 목 24.4 완료 105.0 / 잔여 금 60.0 + 토 101.0 + 일 40.0 = 총 306.0 TSS · 100.0%) · 5개 타임라인 바 100.0% · 5종 .zwo 초단위(4,200s/2,700s/3,660s/6,600s/3,600s) 검증 통과">✅ SSOT 무결성 100% 검증됨 (197W)</span>
           <button class="btn-export" onclick="exportHTMLReport()">📥 보고서 내보내기 (.HTML)</button>
-          <button class="btn-export" id="btn-github-push" onclick="openGithubPushModal()" style="background:linear-gradient(90deg, rgba(16,185,129,0.32), rgba(56,189,248,0.32)); border-color:rgba(52,211,153,0.65); color:#ecfdf5;">🚀 GitHub 바로 올리기</button>
+          <button class="btn-export" id="btn-github-push" onclick="openGithubPushModal()" style="background:linear-gradient(90deg, rgba(16,185,129,0.32), rgba(56,189,248,0.32)); border-color:rgba(52,211,153,0.65); color:#ecfdf5;" disabled="">⏳ 업로드 중...</button>
         </div>
       </div>
 
@@ -2092,8 +2092,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     </section>
   </div>
 
-  <div id="floating-tooltip" style="display: none; left: 582px; top: 292px;"><span class="tt-t" id="ttTitle">🐝 꿀비스 코칭 ② · 어제(12/17) 좌우 밸런스 51.3 : 48.7 역대급 대칭!</span><span id="ttBody">직전 라이딩(FIT 25424206702)에서 좌우 밸런스가 51.3% : 48.7%로 12/16(51.7:48.3), 12/08(52.7:47.3), 12/07(53.5:46.5) 대비 더욱 완벽한 대칭을 달성했습니다. 오늘 고강도 VO₂max에서도 92~94rpm으로 부드러운 대칭 리듬을 유지하세요.</span></div>
-  <div id="toast" style="display: none;"></div>
+  <div id="floating-tooltip" style="display: none; left: 582px; top: 298px;"><span class="tt-t" id="ttTitle">🐝 꿀비스 코칭 ② · 어제(12/17) 좌우 밸런스 51.3 : 48.7 역대급 대칭!</span><span id="ttBody">직전 라이딩(FIT 25424206702)에서 좌우 밸런스가 51.3% : 48.7%로 12/16(51.7:48.3), 12/08(52.7:47.3), 12/07(53.5:46.5) 대비 더욱 완벽한 대칭을 달성했습니다. 오늘 고강도 VO₂max에서도 92~94rpm으로 부드러운 대칭 리듬을 유지하세요.</span></div>
+  <div id="toast" style="display: none;">❌ 업로드 실패: Failed to execute 'fetch' on 'Window': Failed to read the 'headers' property from 'RequestInit': String contains non ISO-8859-1 code point. (토큰을 확인해 주세요)</div>
 
   <script>
     const REPORT_DATA = {
@@ -2339,25 +2339,42 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     function openGithubPushModal() {
+      const savedToken = (localStorage.getItem('kkulvis_github_token') || '').trim();
+      if (savedToken) {
+        pushReportToGitHub(savedToken);
+        return;
+      }
+      showGithubTokenModal();
+    }
+
+    function showGithubTokenModal() {
       let modal = document.getElementById('github-push-modal');
       if (!modal) {
         modal = document.createElement('div');
         modal.id = 'github-push-modal';
         modal.style.cssText = 'position:fixed;inset:0;background:rgba(7,9,14,0.85);z-index:2100;display:flex;align-items:center;justify-content:center;padding:16px;';
-        modal.innerHTML = `<div style="background:#0f131b;border:1px solid rgba(52,211,153,0.6);border-radius:14px;max-width:480px;width:100%;padding:18px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><strong style="color:#34d399;font-size:0.95rem;">🚀 GitHub 바로 올리기 (latest_daily_report.html)</strong><button id="gh-modal-close" style="background:rgba(244,63,94,0.2);border:1px solid rgba(244,63,94,0.5);color:#fb7185;border-radius:8px;padding:4px 9px;font-size:0.75rem;font-weight:700;cursor:pointer;">✕ 닫기</button></div><input id="gh-token-input" type="password" placeholder="ghp_... 또는 github_pat_..." style="width:100%;background:#07090e;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px 10px;font-size:0.8rem;margin-bottom:10px;"><div id="gh-status-msg" style="font-size:0.75rem;color:#94a3b8;margin-bottom:12px;min-height:18px;"></div><div style="display:flex;justify-content:flex-end;"><button id="gh-push-exec" style="background:linear-gradient(90deg, rgba(16,185,129,0.35), rgba(56,189,248,0.35));border:1px solid rgba(52,211,153,0.7);color:#ecfdf5;border-radius:8px;padding:7px 14px;font-size:0.8rem;font-weight:800;cursor:pointer;">🚀 지금 업로드</button></div></div>`;
+        modal.innerHTML = `<div style="background:#0f131b;border:1px solid rgba(52,211,153,0.6);border-radius:14px;max-width:480px;width:100%;padding:18px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><strong style="color:#34d399;font-size:0.95rem;">🚀 GitHub 바로 올리기 (최초 1회 토큰 저장)</strong><button id="gh-modal-close" style="background:rgba(244,63,94,0.2);border:1px solid rgba(244,63,94,0.5);color:#fb7185;border-radius:8px;padding:4px 9px;font-size:0.75rem;font-weight:700;cursor:pointer;">✕ 닫기</button></div><input id="gh-token-input" type="password" placeholder="ghp_... 또는 github_pat_..." style="width:100%;background:#07090e;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px 10px;font-size:0.8rem;margin-bottom:10px;"><div id="gh-status-msg" style="font-size:0.75rem;color:#94a3b8;margin-bottom:12px;min-height:18px;"></div><div style="display:flex;justify-content:flex-end;"><button id="gh-push-exec" style="background:linear-gradient(90deg, rgba(16,185,129,0.35), rgba(56,189,248,0.35));border:1px solid rgba(52,211,153,0.7);color:#ecfdf5;border-radius:8px;padding:7px 14px;font-size:0.8rem;font-weight:800;cursor:pointer;">🚀 저장 후 업로드</button></div></div>`;
         document.body.appendChild(modal);
         modal.querySelector('#gh-modal-close').onclick = () => { modal.style.display = 'none'; };
-        modal.querySelector('#gh-push-exec').onclick = pushReportToGitHub;
+        modal.querySelector('#gh-push-exec').onclick = () => pushReportToGitHub();
       }
       modal.querySelector('#gh-token-input').value = localStorage.getItem('kkulvis_github_token') || '';
       modal.style.display = 'flex';
     }
 
-    async function pushReportToGitHub() {
-      const token = (document.getElementById('gh-token-input').value || '').trim();
+    async function pushReportToGitHub(directToken) {
+      const isDirect = Boolean(directToken);
+      const token = (directToken || (document.getElementById('gh-token-input') && document.getElementById('gh-token-input').value) || '').trim();
       const statusMsg = document.getElementById('gh-status-msg');
-      if (!token) { statusMsg.textContent = '⚠️ GitHub 토큰을 입력해 주세요.'; return; }
+      if (!token) {
+        if (statusMsg) statusMsg.textContent = '⚠️ GitHub 토큰을 입력해 주세요.';
+        showGithubTokenModal();
+        return;
+      }
       localStorage.setItem('kkulvis_github_token', token);
+      const btn = document.getElementById('btn-github-push');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 업로드 중...'; }
+      if (isDirect) showToast('⏳ GitHub(latest_daily_report.html)에 업로드 중...');
       const apiUrl = 'https://api.github.com/repos/aroven850306-bit/fitness-data-sync/contents/latest_daily_report.html';
       const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
       try {
@@ -2368,11 +2385,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         if (sha) body.sha = sha;
         const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
         if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
-        statusMsg.style.color = '#34d399';
-        statusMsg.textContent = '✅ 업로드 완료! latest_daily_report.html이 갱신되었습니다.';
+        if (statusMsg) { statusMsg.style.color = '#34d399'; statusMsg.textContent = '✅ 업로드 완료! latest_daily_report.html이 갱신되었습니다.'; }
+        showToast('✅ GitHub 업로드 완료! (latest_daily_report.html 갱신)');
       } catch (err) {
-        statusMsg.style.color = '#fb7185';
-        statusMsg.textContent = `❌ 업로드 실패: ${err.message}`;
+        if (statusMsg) { statusMsg.style.color = '#fb7185'; statusMsg.textContent = `❌ 업로드 실패: ${err.message}`; }
+        showToast(`❌ 업로드 실패: ${err.message} (토큰을 확인해 주세요)`);
+        if (isDirect) showGithubTokenModal();
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🚀 GitHub 바로 올리기'; }
       }
     }
 
