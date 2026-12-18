@@ -1,6 +1,6 @@
 {
   "engine_version": "v2.7.1",
-  "generated_at_kst": "2026-12-18 20:39:35 KST",
+  "generated_at_kst": "2026-12-18 21:17:07 KST",
   "as_of_date": "2026-12-18",
   "baselines": {
     "official_ftp_watts": 197.0,
@@ -42,27 +42,27 @@
     "rhr_delta_bpm": -1.3,
     "load_focus_date": "2026-12-18",
     "load_focus_3": {
-      "low_aerobic": 625.6,
+      "low_aerobic": 631.9,
       "high_aerobic": 1129.8,
       "anaerobic": 14.8,
       "ratios_pct": {
-        "low_aerobic_pct": 35.3,
-        "high_aerobic_pct": 63.8,
+        "low_aerobic_pct": 35.6,
+        "high_aerobic_pct": 63.6,
         "anaerobic_pct": 0.8
       }
     },
     "latest_1s_summary_present": true
   },
   "layer2_weekly": {
-    "tss_7d": 193.7,
+    "tss_7d": 193.8,
     "weekly_target_tss": 260.0,
     "tss_achievement_pct": 74.5,
     "monotony_7d": 0.75,
-    "strain_7d": 145.3,
+    "strain_7d": 145.4,
     "ctl_ramp_rate_7d": -0.5
   },
   "layer3_monthly": {
-    "ef_28d_avg": 1.13,
+    "ef_28d_avg": 1.11,
     "peak_np_28d": 181.3,
     "candidate_eftp_watts": null,
     "candidate_eftp_rule": "후보 자동 덮어쓰기 금지 · 표준 테스트/검증 확정 시 일괄 갱신"
@@ -84,10 +84,10 @@
   },
   "ingestion_meta": {
     "tss_standard": "Power-based TSS @ FTP 197W (EPOC activity_training_load excluded)",
-    "fit_rows": 61,
-    "garmin_activity_rows": 61,
-    "strava_activity_rows": 74,
+    "fit_rows": 62,
+    "garmin_activity_rows": 62,
+    "strava_activity_rows": 75,
     "strava_segment_rows": 48,
-    "unified_session_rows": 78
+    "unified_session_rows": 79
   }
 }
