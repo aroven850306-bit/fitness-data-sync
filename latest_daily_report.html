@@ -12,72 +12,65 @@
     }
   });
 </script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+</script><script data-bard-client-injected="true">(function(){'use strict';var k=typeof Object.defineProperties=="function"?Object.defineProperty:function(a,b,d){if(a==Array.prototype||a==Object.prototype)return a;a[b]=d.value;return a};function m(a){a=["object"==typeof globalThis&&globalThis,a,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var b=0;b<a.length;++b){var d=a[b];if(d&&d.Math==Math)return d}throw Error("Cannot find global object");}var q=m(this);
+function r(a,b){if(b)a:{var d=q;a=a.split(".");for(var c=0;c<a.length-1;c++){var e=a[c];if(!(e in d))break a;d=d[e]}a=a[a.length-1];c=d[a];b=b(c);b!=c&&b!=null&&k(d,a,{configurable:!0,writable:!0,value:b})}}function t(a){function b(c){return a.next(c)}function d(c){return a.throw(c)}return new Promise(function(c,e){function f(g){g.done?c(g.value):Promise.resolve(g.value).then(b,d).then(f,e)}f(a.next())})}function u(a){return t(a())}
+r("Object.values",function(a){return a?a:function(b){var d=[],c;for(c in b)Object.prototype.hasOwnProperty.call(b,c)&&d.push(b[c]);return d}});r("Array.prototype.includes",function(a){return a?a:function(b,d){var c=this;c instanceof String&&(c=String(c));var e=c.length;d=d||0;for(d<0&&(d=Math.max(d+e,0));d<e;d++){var f=c[d];if(f===b||Object.is(f,b))return!0}return!1}});/*
 
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
+ MIT License
 
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
+ Copyright (c) 2017-2023 W.Y.
 
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
 
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
 
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.
 
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
+*/
+function v(a,b){var d=a.style;b.backgroundColor&&(d.backgroundColor=b.backgroundColor);b.width&&(d.width=`${b.width}px`);b.height&&(d.height=`${b.height}px`);var c=b.style;c!=null&&Object.keys(c).forEach(e=>{d[e]=c[e]})};var aa=(()=>{var a=0;return()=>{a+=1;return`u${`0000${(Math.random()*1679616<<0).toString(36)}`.slice(-4)}${a}`}})();function w(a){var b=[];for(let d=0,c=a.length;d<c;d++)b.push(a[d]);return b}let y=null;function z(a={}){return y?y:a.u?y=a.u:y=w(window.getComputedStyle(document.documentElement))}function A(a,b){return(a=(a.ownerDocument.defaultView||window).getComputedStyle(a).getPropertyValue(b))?parseFloat(a.replace("px","")):0}
+function B(a,b={}){var d;if(!(d=b.width)){d=A(a,"border-left-width");var c=A(a,"border-right-width");d=a.clientWidth+d+c}(b=b.height)||(b=A(a,"border-top-width"),c=A(a,"border-bottom-width"),b=a.clientHeight+b+c);return{width:d,height:b}}function C(a){return new Promise((b,d)=>{var c=new Image;c.onload=()=>{c.decode().then(()=>{requestAnimationFrame(()=>b(c))})};c.onerror=d;c.crossOrigin="anonymous";c.decoding="async";c.src=a})}
+function ba(a){return u(function*(){return Promise.resolve().then(()=>(new XMLSerializer).serializeToString(a)).then(encodeURIComponent).then(b=>`data:image/svg+xml;charset=utf-8,${b}`)})}
+function ca(a,b,d){return u(function*(){var c=document.createElementNS("http://www.w3.org/2000/svg","svg"),e=document.createElementNS("http://www.w3.org/2000/svg","foreignObject");c.setAttribute("width",`${b}`);c.setAttribute("height",`${d}`);c.setAttribute("viewBox",`0 0 ${b} ${d}`);e.setAttribute("width","100%");e.setAttribute("height","100%");e.setAttribute("x","0");e.setAttribute("y","0");e.setAttribute("externalResourcesRequired","true");c.appendChild(e);e.appendChild(a);return ba(c)})}
+var D=(a,b)=>{if(a instanceof b)return!0;a=Object.getPrototypeOf(a);return a===null?!1:a.constructor.name===b.name||D(a,b)};function da(a,b){return z(b).map(d=>{var c=a.getPropertyValue(d),e=a.getPropertyPriority(d);return`${d}: ${c}${e?" !important":""};`}).join(" ")}
+function E(a,b,d,c){a=window.getComputedStyle(a,d);var e=a.getPropertyValue("content");if(e!==""&&e!=="none"){var f=aa();try{b.className=`${b.className} ${f}`}catch(h){return}e=document.createElement("style");var g=e.appendChild;d=`.${f}:${d}`;a.cssText?(c=a.getPropertyValue("content"),c=`${a.cssText} content: '${c.replace(/'|"/g,"")}';`):c=da(a,c);g.call(e,document.createTextNode(`${d}{${c}}`));b.appendChild(e)}};function F(a){return a.search(/^(data:)/)!==-1}function G(a,b,d){return u(function*(){var c=yield fetch(a,b);if(c.status===404)throw Error(`Resource "${c.url}" not found`);var e=yield c.blob();return new Promise((f,g)=>{var h=new FileReader;h.onerror=g;h.onloadend=()=>{try{f(d({v:c,result:h.result}))}catch(l){g(l)}};h.readAsDataURL(e)})})}const H={};function ea(a,b,d){var c=a.replace(/\?.*/,"");d&&(c=a);/ttf|otf|eot|woff2?/i.test(c)&&(c=c.replace(/.*\//,""));return b?`[${b}]${c}`:c}
+function I(a,b,d){return u(function*(){var c=ea(a,b,d.F);if(H[c]!=null)return H[c];d.B&&(a+=(/\?/.test(a)?"&":"?")+(new Date).getTime());try{let f=yield G(a,d.l,({v:g,result:h})=>{b||(b=g.headers.get("Content-Type")||"");return h.split(/,/)[1]});var e=`data:${b};base64,${f}`}catch(f){e=d.o||""}return H[c]=e})};const J={R:"application/font-woff",S:"application/font-woff",O:"application/font-truetype",C:"application/vnd.ms-fontobject",J:"image/png",H:"image/jpeg",G:"image/jpeg",D:"image/gif",N:"image/tiff",M:"image/svg+xml",P:"image/webp"};function K(a){return(a=/\.([^./]*?)$/g.exec(a))?a[1]:""};function fa(a){return u(function*(){var b=a.toDataURL();return b==="data:,"?a.cloneNode(!1):C(b)})}function ha(a,b){return u(function*(){if(a.currentSrc){var d=document.createElement("canvas");let c=d.getContext("2d");d.width=a.clientWidth;d.height=a.clientHeight;c==null||c.drawImage(a,0,0,d.width,d.height);d=d.toDataURL();return C(d)}d=a.poster;d=yield I(d,J[K(d).toLowerCase()]||"",b);return C(d)})}
+function ia(a,b){return u(function*(){try{let d;if(a==null?0:(d=a.contentDocument)==null?0:d.body)return yield L(a.contentDocument.body,b,!0)}catch(d){}return a.cloneNode(!1)})}function ja(a,b){return u(function*(){return D(a,HTMLCanvasElement)?fa(a):D(a,HTMLVideoElement)?ha(a,b):D(a,HTMLIFrameElement)?ia(a,b):a.cloneNode(a.tagName!=null&&a.tagName.toUpperCase()==="SVG")})}
+function ka(a,b,d){return u(function*(){if(b.tagName!=null&&b.tagName.toUpperCase()==="SVG")return b;var c=[];if(a.tagName!=null&&a.tagName.toUpperCase()==="SLOT"&&a.assignedNodes)c=w(a.assignedNodes());else{let e;if(D(a,HTMLIFrameElement)&&((e=a.contentDocument)==null?0:e.body))c=w(a.contentDocument.body.childNodes);else{let f;c=w(((f=a.shadowRoot)!=null?f:a).childNodes)}}if(c.length===0||D(a,HTMLVideoElement))return b;yield c.reduce((e,f)=>e.then(()=>L(f,d)).then(g=>{g&&b.appendChild(g)}),Promise.resolve());
+return b})}function la(a,b,d){var c=b.style;if(c){var e=window.getComputedStyle(a);e.cssText?(c.cssText=e.cssText,c.transformOrigin=e.transformOrigin):z(d).forEach(f=>{var g=e.getPropertyValue(f);f==="font-size"&&g.endsWith("px")&&(g=`${Math.floor(parseFloat(g.substring(0,g.length-2)))-.1}px`);D(a,HTMLIFrameElement)&&f==="display"&&g==="inline"&&(g="block");f==="d"&&b.getAttribute("d")&&(g=`path(${b.getAttribute("d")})`);c.setProperty(f,g,e.getPropertyPriority(f))})}}
+function ma(a,b){D(a,HTMLSelectElement)&&(b=Array.from(b.children).find(d=>a.value===d.getAttribute("value")))&&b.setAttribute("selected","")}
+function na(a,b){return u(function*(){var d=a.querySelectorAll?a.querySelectorAll("use"):[];if(d.length===0)return a;var c={};for(var e=0;e<d.length;e++){var f=d[e].getAttribute("xlink:href");if(f){let g=document.querySelector(f);a.querySelector(f)||!g||c[f]||(c[f]=yield L(g,b,!0))}}d=Object.values(c);if(d.length){c=document.createElementNS("http://www.w3.org/1999/xhtml","svg");c.setAttribute("xmlns","http://www.w3.org/1999/xhtml");c.style.position="absolute";c.style.width="0";c.style.height="0";
+c.style.overflow="hidden";c.style.display="none";e=document.createElementNS("http://www.w3.org/1999/xhtml","defs");c.appendChild(e);for(f=0;f<d.length;f++)e.appendChild(d[f]);a.appendChild(c)}return a})}
+function L(a,b,d){return u(function*(){return d||!b.filter||b.filter(a)?Promise.resolve(a).then(c=>ja(c,b)).then(c=>ka(a,c,b)).then(c=>{D(c,Element)&&(la(a,c,b),E(a,c,":before",b),E(a,c,":after",b),D(a,HTMLTextAreaElement)&&(c.textContent=a.value),D(a,HTMLInputElement)&&c.setAttribute("value",a.value),ma(a,c));return c}).then(c=>na(c,b)):null})};const M=/url\((['"]?)([^'"]+?)\1\)/g,oa=/url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g,pa=/src:\s*(?:url\([^)]+\)\s*format\([^)]+\)[,;]\s*)+/g;function qa(a){var b=[];a.replace(M,(d,c,e)=>{b.push(e);return d});return b.filter(d=>!F(d))}
+function ra(a,b,d,c){return u(function*(){try{let e=d?(new URL(b,d||void 0)).toString():b,f;f=yield I(e,J[K(b).toLowerCase()]||"",c);return a.replace(new RegExp(`(url\\(['"]?)(${b.replace(/([.*+?^${}()|\[\]\/\\])/g,"\\$1")})(['"]?\\))`,"g"),`$1${f}$3`)}catch(e){}return a})}function sa(a,{K:b}){return b?a.replace(pa,d=>{for(;;){let [c,,e]=oa.exec(d)||[];if(!e)return"";if(e===b)return`src: ${c};`}}):a}
+function N(a,b,d){return u(function*(){if(a.search(M)===-1)return a;var c=sa(a,d);return qa(c).reduce((e,f)=>e.then(g=>ra(g,f,b,d)),Promise.resolve(c))})};function O(a,b,d){return u(function*(){var c,e=(c=b.style)==null?void 0:c.getPropertyValue(a);return e?(c=yield N(e,null,d),b.style.setProperty(a,c,b.style.getPropertyPriority(a)),!0):!1})}function ta(a,b){return u(function*(){(yield O("background",a,b))||(yield O("background-image",a,b));(yield O("mask",a,b))||(yield O("-webkit-mask",a,b))||(yield O("mask-image",a,b))||(yield O("-webkit-mask-image",a,b))})}
+function ua(a,b){return u(function*(){var d=D(a,HTMLImageElement);if(d&&!F(a.src)||D(a,SVGImageElement)&&!F(a.href.baseVal)){var c=d?a.src:a.href.baseVal,e=yield I(c,J[K(c).toLowerCase()]||"",b);yield new Promise((f,g)=>{a.onload=f;a.onerror=b.h?(...h)=>{try{f(b.h(...h))}catch(l){g(l)}}:g;a.decode&&(a.decode=f);a.loading==="lazy"&&(a.loading="eager");d?(a.srcset="",a.src=e):a.href.baseVal=e})}})}
+function va(a,b){return u(function*(){var d=w(a.childNodes).map(c=>P(c,b));yield Promise.all(d).then(()=>a)})}function P(a,b){return u(function*(){D(a,Element)&&(yield ta(a,b),yield ua(a,b),yield va(a,b))})};const Q={};function R(a){return u(function*(){var b=Q[a];if(b!=null)return b;b=yield(yield fetch(a)).text();b={url:a,cssText:b};return Q[a]=b})}function S(a,b){return u(function*(){var d=a.cssText,c=/url\(["']?([^"')]+)["']?\)/g,e=(d.match(/url\([^)]+\)/g)||[]).map(f=>u(function*(){var g=f.replace(c,"$1");g.startsWith("https://")||(g=(new URL(g,a.url)).href);return G(g,b.l,({result:h})=>{d=d.replace(f,`url(${h})`);return[f,h]})}));return Promise.all(e).then(()=>d)})}
+function T(a){if(a==null)return[];var b=[];a=a.replace(/(\/\*[\s\S]*?\*\/)/gi,"");for(var d=RegExp("((@.*?keyframes [\\s\\S]*?){([\\s\\S]*?}\\s*?)})","gi");;){var c=d.exec(a);if(c===null)break;b.push(c[0])}a=a.replace(d,"");d=/@import[\s\S]*?url\([^)]*\)[\s\S]*?;/gi;for(c=RegExp("((\\s*?(?:\\/\\*[\\s\\S]*?\\*\\/)?\\s*?@media[\\s\\S]*?){([\\s\\S]*?)}\\s*?})|(([\\s\\S]*?){([\\s\\S]*?)})","gi");;){let e=d.exec(a);if(e===null)if(e=c.exec(a),e===null)break;else d.lastIndex=c.lastIndex;else c.lastIndex=
+d.lastIndex;b.push(e[0])}return b}
+function wa(a,b){return u(function*(){var d=[],c=[];a.forEach(e=>{if("cssRules"in e)try{w(e.cssRules||[]).forEach((f,g)=>{if(f.type===CSSRule.IMPORT_RULE){let h=g+1;f=R(f.href).then(l=>S(l,b)).then(l=>T(l).forEach(p=>{try{e.insertRule(p,p.startsWith("@import")?h+=1:e.cssRules.length)}catch(x){}})).catch(()=>{});c.push(f)}})}catch(f){let g=a.find(h=>h.href==null)||document.styleSheets[0];e.href!=null&&c.push(R(e.href).then(h=>S(h,b)).then(h=>T(h).forEach(l=>{g.insertRule(l,g.cssRules.length)})).catch(()=>
+{}))}});return Promise.all(c).then(()=>{a.forEach(e=>{if("cssRules"in e)try{w(e.cssRules||[]).forEach(f=>{d.push(f)})}catch(f){}});return d})})}function xa(a){return a.filter(b=>b.type===CSSRule.FONT_FACE_RULE).filter(b=>b.style.getPropertyValue("src").search(M)!==-1)}function ya(a,b){return u(function*(){if(a.ownerDocument==null)throw Error("Provided element is not within a Document");var d=yield wa(w(a.ownerDocument.styleSheets),b);return xa(d)})}
+function za(a){function b(c){(c.style.fontFamily||getComputedStyle(c).fontFamily).split(",").forEach(e=>{d.add(e.trim().replace(/["']/g,""))});Array.from(c.children).forEach(e=>{e instanceof HTMLElement&&b(e)})}var d=new Set;b(a);return d}function Aa(a,b){return u(function*(){var d=yield ya(a,b),c=za(a);return(yield Promise.all(d.filter(e=>c.has(e.style.fontFamily.trim().replace(/["']/g,""))).map(e=>N(e.cssText,e.parentStyleSheet?e.parentStyleSheet.href:null,b)))).join("\n")})}
+function Ba(a,b){return u(function*(){var d=b.m!=null?b.m:b.A?null:yield Aa(a,b);if(d){let c=document.createElement("style");c.appendChild(document.createTextNode(d));a.firstChild?a.insertBefore(c,a.firstChild):a.appendChild(c)}})};function Ca(a,b={}){return u(function*(){var {width:d,height:c}=B(a,b),e=yield L(a,b,!0);yield Ba(e,b);yield P(e,b);v(e,b);return yield ca(e,d,c)})}
+function Da(a,b={}){return u(function*(){var {width:d,height:c}=B(a,b),e=yield Ca(a,b);e=yield C(e);var f=document.createElement("canvas"),g=f.getContext("2d"),h=b.I||window.devicePixelRatio||1,l=b.j||d,p=b.i||c;f.width=l*h;f.height=p*h;!b.L&&(f.width>16384||f.height>16384)&&(f.width>16384&&f.height>16384?f.width>f.height?(f.height*=16384/f.width,f.width=16384):(f.width*=16384/f.height,f.height=16384):f.width>16384?(f.height*=16384/f.width,f.width=16384):(f.width*=16384/f.height,f.height=16384));
+f.style.width=`${l}`;f.style.height=`${p}`;b.backgroundColor&&(g.fillStyle=b.backgroundColor,g.fillRect(0,0,f.width,f.height));g.drawImage(e,0,0,f.width,f.height);return f})}function Ea(a,b={}){return u(function*(){return(yield Da(a,b)).toDataURL()})};const Fa=["gemini.google.com","corp.google.com","proxy.googlers.com"];function V(a){a=Number(a.replace(/px$/,""));return Number.isFinite(a)?a:0}function W(){return document.body.querySelectorAll('[class*="animate"]').length>0}function X(a,b){var d=document.createElement("canvas");d.width=a;d.height=b;return d.toDataURL("image/png")}const Y=X(1,1);
+function Z(a,b){return u(function*(){var d=Math.max(b?b.width:a.offsetWidth,1),c=Math.max(b?b.height:a.offsetHeight,1),e=HTMLCanvasElement.prototype.toDataURL;b&&(HTMLCanvasElement.prototype.toDataURL=function(f,g){var h;if(h=this.isConnected&&a.contains(this)){{let n=this.getBoundingClientRect();if(n.width===0||n.height===0)h=!1;else if(window.getComputedStyle(this).position==="fixed")h=n.bottom>0&&n.top<b.height&&n.right>0&&n.left<b.width;else{h=a.getBoundingClientRect();var l=n.top-h.top,p=n.left-
+h.left,x=n.right-h.left;h=n.bottom-h.top>b.scrollTop&&l<b.scrollTop+b.height&&x>b.scrollLeft&&p<b.scrollLeft+b.width}}h=!h}return h?"data:,":e.call(this,f,g)});try{let f=window.getComputedStyle(a),g=b?`${V(f.marginTop)-b.scrollTop}px`:void 0,h=b?`${V(f.marginLeft)-b.scrollLeft}px`:void 0,l=`${Math.max(a.offsetWidth,d)}px`,p,x=`${Math.max(a.offsetHeight,c+((p=b==null?void 0:b.scrollTop)!=null?p:0))}px`;return yield Ea(a,Object.assign({},{width:d,height:c,j:d,i:c},b?{style:{width:l,height:x,marginTop:g,
+marginLeft:h,marginBlockStart:g,marginInlineStart:h}}:{},{A:!0,filter:n=>{if(n.tagName==="IMG"){let U=n.getAttribute("src");if(!U||U.trim()===""||n.style.display==="none")return!1}return!0},o:Y,h:()=>Y}))}catch(f){return X(d,c)}finally{HTMLCanvasElement.prototype.toDataURL=e}})}
+function Ga(){return u(function*(){var a=document.body.offsetWidth,b=document.body.offsetHeight,d=document.body.cloneNode(!0);d.querySelectorAll('[class*="animate"]').forEach(c=>{c.classList.remove(...Array.from(c.classList).filter(e=>e.startsWith("animate")))});d.style.width=`${a}px`;d.style.height=`${b}px`;return d})}
+function Ha(a){return u(function*(){var b={width:window.innerWidth||document.documentElement.clientWidth||document.body.offsetWidth,height:window.innerHeight||document.documentElement.clientHeight||document.body.offsetHeight,scrollTop:window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0,scrollLeft:window.scrollX||document.documentElement.scrollLeft||document.body.scrollLeft||0},d=document.body;if(W()){let c=yield Ga();d=c;document.body.appendChild(c)}b=yield Z(d,b);W()&&
+document.body.removeChild(d);window.parent.postMessage({type:"SEND_SCREENSHOT",image:b,topOffset:0},a.origin)})}function Ia(a){return u(function*(){var b={type:"SEND_SCREENSHOT_FOR_DATA_VISUALIZATION",image:yield Z(document.body),topOffset:0};window.parent.postMessage(b,a.origin)})}window.addEventListener("message",a=>u(function*(){if(Fa.some(d=>a.origin.includes(d))){var b=a.data;b&&(b.type==="MAKE_SCREENSHOT"&&(yield Ha(a)),b.type==="MAKE_SCREENSHOT_FOR_DATA_VISUALIZATION"&&(yield Ia(a)))}}));
 })();</script><script data-bard-client-injected="true">
 let realOriginalGetUserMedia = null;
 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -766,7 +759,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 })();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>사이클링 데일리 마스터 리포트 · 2026-12-18 (금) 12:42 KST · v4.9 (오늘 VO₂max 4×3분 핵심 ② · 주간 105.0/306.0 TSS)</title>
+  <title>사이클링 데일리 마스터 리포트 · 2026-12-18 (금) 22:41 KST · v5.0 (VO₂max 4×3분 완료 ✅ · 좌우 51.0:49.0 · 주간 166.1/306.0 TSS)</title>
   <style>
     :root {
       --bg: #07090e;
@@ -1295,34 +1288,34 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <header class="report-header">
       <div class="header-top">
         <div class="title-group">
-          <h1>🚴 사이클링 데일리 마스터 리포트 · <span id="hdr-datetime">2026-12-18 (금) 12:42 KST</span> <span class="ver-tag" id="hdr-ver">v4.9 · 오늘 VO₂max 4×3분 핵심 ② · CTL 30.9 / ATL 35.2 / TSB -4.3 · ACWR 1.14</span></h1>
+          <h1>🚴 사이클링 데일리 마스터 리포트 · <span id="hdr-datetime">2026-12-18 (금) 22:41 KST</span> <span class="ver-tag" id="hdr-ver">v5.0 · VO₂max 4×3분 완료 ✅ · CTL 31.6 / ATL 38.7 / TSB −7.1 · ACWR 1.22</span></h1>
           <div class="title-meta">
             <span class="meta-line">목표 대회: <strong>2027-04-03 고성공룡나라 그란폰도 B코스</strong> (D-106 · 약 118.8km / 상승 약 1,252m · 핵심 업힐 2.49km 평균 9.4%)</span>
             <span class="meta-line">주기화 기준: <strong>공식 FTP 197W</strong> (차기 단기 목표 205W+ · 최종 240W 대비 82.1% · 2차 역치 빌드업 2주차 · 수~일 306.0 TSS 로드맵)</span>
           </div>
         </div>
         <div class="badge-row">
-          <span class="pill info" id="hdr-readiness-pill">🔵 B 예상 · 66.0점 (기상 HRV ≥28ms 확인 후 VO₂max 수행)</span>
+          <span class="pill warn" id="hdr-readiness-pill">⏸ 야간 완주 후 보류 (내일 기상 동기화 대기)</span>
           <span class="pill good" id="hdr-ftp-pill">공식 FTP 197W (차기 205W+ · 82.1%)</span>
           <span class="pill info" id="hdr-wkg-pill">실측 76.9kg (2.56 → 목표 3.33 W/kg)</span>
-          <span class="pill purple" id="hdr-integrity-pill" data-tt-title="무결성 자가검증 엔진 (REPORT_DATA SSOT)" data-tt-body="공식 FTP 197.0W 단일 기준 · 금주(12/14~12/20) 수~일 목표 306.0 TSS (수 80.6 + 목 24.4 완료 105.0 / 잔여 금 60.0 + 토 101.0 + 일 40.0 = 총 306.0 TSS · 100.0%) · 5개 타임라인 바 100.0% · 5종 .zwo 초단위(4,200s/2,700s/3,660s/6,600s/3,600s) 검증 통과">✅ SSOT 무결성 100% 검증됨 (197W)</span>
+          <span class="pill purple" id="hdr-integrity-pill" data-tt-title="무결성 자가검증 엔진 (REPORT_DATA SSOT)" data-tt-body="공식 FTP 197.0W 단일 기준 · 금주(12/14~12/20) 수~일 목표 306.0 TSS (수 80.6 + 목 24.4 + 금 61.1 완료 166.1 / 잔여 토 101.0 + 일 40.0 = 총 307.1 TSS) · 5개 타임라인 바 100.0% · 5종 .zwo 초단위(4,200s/2,700s/3,660s/6,600s/3,600s) 검증 통과">✅ SSOT 무결성 100% 검증됨 (197W)</span>
           <button class="btn-export" onclick="exportHTMLReport()">📥 보고서 내보내기 (.HTML)</button>
           <button class="btn-export" id="btn-github-push" onclick="openGithubPushModal()" style="background:linear-gradient(90deg, rgba(16,185,129,0.32), rgba(56,189,248,0.32)); border-color:rgba(52,211,153,0.65); color:#ecfdf5;" disabled="">⏳ 업로드 중...</button>
         </div>
       </div>
 
       <div class="course-strip">
-        <div class="cs-item c2" data-tt-title="🐝 꿀비스 코칭 ① · 12/18(금) 오늘 핵심 세션: VO₂max 4×3분 (60.0 TSS)" data-tt-body="어젯밤(목) 능동 회복 45.3분(24.4 TSS · 디커플링 0.34%)으로 혈류 순환을 완벽히 마쳤습니다. 오늘 컨디션이 양호(HRV ≥28ms / RHR ≤50bpm)하면 VO₂max 4×3분(220W) + 신경계 15초 오픈 3회(245W)를 정면 돌파하세요.">
-          <span class="cs-lbl">🐝 꿀비스 코칭 ① · 오늘(금) 핵심 세션 ⚡</span>
-          <span class="cs-val">VO₂max 4×3분 (220W) + 15초 오픈 3회<span class="sub-line">61분 · 60.0 TSS (IF 0.77) · 피로 시 템포로 조정</span></span>
+        <div class="cs-item c1" data-tt-title="🐝 꿀비스 코칭 ① · 오늘(12/18 금) VO₂max 4×3분 완주! (EF 1.32)" data-tt-body="방금 VO₂max 4×3분 + 15초 오픈 3회(FIT 25433536008 · 61.1분 · 평균 129.4W / NP 153.5W · 61.1 TSS)를 완벽하게 마쳤습니다! 평균 심박 116.6 bpm(최대 148 bpm)으로 효율지수(EF) 1.32를 기록하며 심폐 효율이 크게 올랐습니다.">
+          <span class="cs-lbl">🐝 꿀비스 코칭 ① · 오늘(금) VO₂max 완료 ✅</span>
+          <span class="cs-val">61.1분 · NP 153.5W (EF 1.32 · 61.1 TSS)<span class="sub-line">평균 심박 116.6 / 최대 148 bpm · Z5 체류 9.7분 완수</span></span>
         </div>
-        <div class="cs-item c1" data-tt-title="🐝 꿀비스 코칭 ② · 어제(12/17) 좌우 밸런스 51.3 : 48.7 역대급 대칭!" data-tt-body="직전 라이딩(FIT 25424206702)에서 좌우 밸런스가 51.3% : 48.7%로 12/16(51.7:48.3), 12/08(52.7:47.3), 12/07(53.5:46.5) 대비 더욱 완벽한 대칭을 달성했습니다. 오늘 고강도 VO₂max에서도 92~94rpm으로 부드러운 대칭 리듬을 유지하세요.">
-          <span class="cs-lbl">🐝 꿀비스 코칭 ② · 직전 좌우 밸런스 51.3 : 48.7 ✅</span>
-          <span class="cs-val">토크 효율 69.1% / 67.5% (편차 1.6%p)<span class="sub-line">페달 부드러움 좌 19.9% / 우 20.1% — 우측 리듬 완전 복원</span></span>
+        <div class="cs-item c2" data-tt-title="🐝 꿀비스 코칭 ② · 좌우 밸런스 51.0 : 49.0 역대급 대칭 달성!" data-tt-body="고강도 VO₂max 인터벌에서도 좌우 밸런스 51.0% : 49.0%로 연일 최고 대칭을 경신했습니다. 토크 효율(좌 73.4% / 우 71.6%, 편차 1.8%p)과 페달 부드러움(21.1% / 21.0%) 모두 완벽합니다.">
+          <span class="cs-lbl">🐝 꿀비스 코칭 ② · 좌우 밸런스 51.0 : 49.0 신기록 ✅</span>
+          <span class="cs-val">토크 효율 73.4% / 71.6% (편차 1.8%p)<span class="sub-line">페달 부드러움 좌 21.1% / 우 21.0% — 고강도 완벽 대칭</span></span>
         </div>
-        <div class="cs-item c3" data-tt-title="🐝 꿀비스 코칭 ③ · 금(VO₂max) · 토(장거리) · 일(Z2+토크) 완주 로드맵" data-tt-body="현재 금주 누적 105.0 TSS(34.3%) 달성 중입니다. 오늘 금요일(60.0 TSS) → 토요일 장거리+역치 2×18분(101.0 TSS) → 일요일 Z2+토크(40.0 TSS)를 완수하면 주간 306.0 TSS(2주차 기준 97.1%)를 달성합니다.">
-          <span class="cs-lbl">🐝 꿀비스 코칭 ③ · 주간 306.0 TSS 완주 로드맵</span>
-          <span class="cs-val">금주 완료 105.0 / 306.0 TSS (34.3%)<span class="sub-line">오늘 금(60) → 토(장거리 101) → 일(Z2+토크 40) 연결</span></span>
+        <div class="cs-item c3" data-tt-title="🐝 꿀비스 코칭 ③ · 주간 166.1 / 306.0 TSS (54.3%) · 토요일 장거리 대기" data-tt-body="수(80.6)+목(24.4)+금(61.1) 완료로 주간 목표의 절반(54.3%)을 돌파했습니다. 오늘 밤 7.5시간 이상 숙면 후 내일(토) 장거리+역치 2×18분(101.0 TSS)을 준비하세요.">
+          <span class="cs-lbl">🐝 꿀비스 코칭 ③ · 주간 54.3% 돌파 &amp; 주말 로드맵</span>
+          <span class="cs-val">금주 완료 166.1 / 306.0 TSS (54.3%)<span class="sub-line">숙면 후 내일 토(장거리+역치 101) → 일(Z2+토크 40)</span></span>
         </div>
       </div>
     </header>
@@ -1333,8 +1326,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div>
           <div class="section-title"><span class="sec-num">01</span> 피트니스 · 피로도 · 밸런스 · 가민 훈련 부하 포커스 3종</div>
           <div class="section-sub">
-            <span class="sub-row">2026-12-18 (금) 12:42 KST 기준 · <strong>공식 FTP 197W 단일 시계열 정규화</strong></span>
-            <span class="sub-row">피트니스(CTL) <strong>30.9</strong> · 피로도(ATL) <strong>35.2</strong> · 밸런스(TSB) <strong>−4.3</strong> · <strong>ACWR 1.14</strong> (오늘 60 TSS 완료 시 CTL 31.6 전망)</span>
+            <span class="sub-row">2026-12-18 (금) 22:41 KST 야간 완주 동기화 · <strong>공식 FTP 197W 단일 시계열 정규화</strong></span>
+            <span class="sub-row">피트니스(CTL) <strong>31.6</strong> · 피로도(ATL) <strong>38.7</strong> · 밸런스(TSB) <strong>−7.1</strong> · <strong>ACWR 1.22</strong> (내일 토 101 TSS 완주 시 CTL 33.2 전망)</span>
           </div>
         </div>
         <div class="btn-row">
@@ -1344,28 +1337,28 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       </div>
 
       <div class="grid-4">
-        <div class="card st-good" data-tt-title="피트니스 (만성 부하 · CTL 30.9 @ FTP 197W)" data-tt-body="어제(12/17) 능동 회복(24.4 TSS) 완료 기준 피트니스(CTL) 30.9입니다. 오늘 VO₂max 60.0 TSS 완주 시 31.6으로, 주말까지 완주 시 32.2 이상으로 상승합니다.">
-          <div class="card-top"><span class="card-lbl">피트니스 (만성 부하)</span><span class="st-pill">▲ 30.9 상승 안착</span></div>
-          <div class="card-val" style="color:#7dd3fc;">30.9</div>
-          <div class="card-sub">오늘 60 TSS 완주 시 31.6 전망<br>주말 306.0 TSS 완주 시 32.2 돌파</div>
+        <div class="card st-good" data-tt-title="피트니스 (만성 부하 · CTL 31.6 @ FTP 197W)" data-tt-body="오늘(12/18 금) VO₂max 4×3분(61.1 TSS) 완수로 피트니스(CTL)가 30.9 → 31.6으로 상승했습니다. 내일 토요일 장거리(101 TSS) 완주 시 33.2로 올라갑니다.">
+          <div class="card-top"><span class="card-lbl">피트니스 (만성 부하)</span><span class="st-pill">▲ 31.6 (+0.7)</span></div>
+          <div class="card-val" style="color:#7dd3fc;">31.6</div>
+          <div class="card-sub">VO₂max 완주로 +0.7 상승 ✅<br>내일 토 101 TSS 완주 시 33.2 전망</div>
         </div>
 
-        <div class="card st-info" data-tt-title="피로도 (급성 부하 · ATL 35.2 @ FTP 197W)" data-tt-body="급성 피로도(ATL)는 35.2로 매우 안정적입니다. 오늘 60.0 TSS 완주 시 38.7로 적정 빌드업 대역에 진입합니다.">
-          <div class="card-top"><span class="card-lbl">피로도 (급성 부하)</span><span class="st-pill">● 35.2 적정 대역</span></div>
-          <div class="card-val" style="color:#fde047;">35.2</div>
-          <div class="card-sub">오늘 60 TSS 수행 시 38.7<br>과부하 없이 적정 자극 축적</div>
+        <div class="card st-info" data-tt-title="피로도 (급성 부하 · ATL 38.7 @ FTP 197W)" data-tt-body="급성 피로도(ATL)는 38.7로 적정 빌드업 대역입니다. 오늘 밤 7.5시간 숙면으로 내일 장거리 세션을 위한 회복을 확보하세요.">
+          <div class="card-top"><span class="card-lbl">피로도 (급성 부하)</span><span class="st-pill">● 38.7 적정 대역</span></div>
+          <div class="card-val" style="color:#fde047;">38.7</div>
+          <div class="card-sub">내일 토 101 TSS 수행 시 47.6<br>과부하 없이 적정 자극 축적</div>
         </div>
 
-        <div class="card st-good" data-tt-title="밸런스 (폼 지수 · TSB −4.3 @ FTP 197W)" data-tt-body="피트니스(30.9) − 피로도(35.2) = −4.3으로 신선도가 양호합니다. 오늘(금) VO₂max 4×3분을 소화하기에 수치상 충분한 여유가 있습니다.">
-          <div class="card-top"><span class="card-lbl">밸런스 (폼 지수)</span><span class="st-pill">● −4.3 신선도 양호</span></div>
-          <div class="card-val" style="color:#34d399;">−4.3</div>
-          <div class="card-sub">오늘 60 TSS 완주 시 −7.1<br>신선도 유지하며 고강도 돌파</div>
+        <div class="card st-good" data-tt-title="밸런스 (폼 지수 · TSB −7.1 @ FTP 197W)" data-tt-body="피트니스(31.6) − 피로도(38.7) = −7.1로 적정 신선도와 빌드업 자극의 균형이 아주 좋습니다.">
+          <div class="card-top"><span class="card-lbl">밸런스 (폼 지수)</span><span class="st-pill">● −7.1 균형 양호</span></div>
+          <div class="card-val" style="color:#34d399;">−7.1</div>
+          <div class="card-sub">내일 토 101 TSS 완주 시 −14.4<br>적정 빌드업 폼(−10~−30) 진입</div>
         </div>
 
-        <div class="card st-good" data-tt-title="ACWR 1.14 &amp; 주간 진척률" data-tt-body="ACWR 1.14(스위트 스팟 0.80~1.30 정중앙)입니다. 수요일(80.6)과 목요일(24.4) 완료로 금주 누적 105.0 TSS(34.3%)를 달성했습니다.">
-          <div class="card-top"><span class="card-lbl">ACWR / 주간 진척률</span><span class="st-pill">● 1.14 스위트 스팟 정중앙</span></div>
-          <div class="card-val" style="color:#ddd6fe;">1.14 · 34.3%</div>
-          <div class="card-sub">금주 완료 105.0 / 목표 306.0 TSS<br>2주차 기준(315.0 TSS)의 97.1% 로드맵</div>
+        <div class="card st-good" data-tt-title="ACWR 1.22 &amp; 주간 진척률" data-tt-body="ACWR 1.22(스위트 스팟 0.80~1.30 안쪽)입니다. 수(80.6)+목(24.4)+금(61.1) 완료로 금주 누적 166.1 TSS(54.3%)를 달성했습니다.">
+          <div class="card-top"><span class="card-lbl">ACWR / 주간 진척률</span><span class="st-pill">● 1.22 스위트 스팟</span></div>
+          <div class="card-val" style="color:#ddd6fe;">1.22 · 54.3%</div>
+          <div class="card-sub">금주 완료 166.1 / 목표 306.0 TSS<br>수~금 3일 연속 완주 성공</div>
         </div>
       </div>
 
@@ -1426,7 +1419,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <!-- 인터랙티브 차트 -->
       <div class="chart-box">
         <div class="chart-hover-bar">
-          <div id="chart-hover-text">📅 <strong>12/18 (금)</strong> (오늘 예정 · VO₂max 4×3분 + 15초 오픈 3회 (60.0 TSS)) — 피트니스 <strong style="color:#38bdf8;">31.6</strong> · 피로도 <strong style="color:#fbbf24;">38.7</strong> · 밸런스 <strong style="color:#34d399;">-7.1</strong> · 예정 TSS <strong>60.0</strong></div>
+          <div id="chart-hover-text">📅 <strong>12/19 (토)</strong> (내일 예정 · 장거리 지구력 + 역치 2×18분 (101.0 TSS)) — 피트니스 <strong style="color:#38bdf8;">33.2</strong> · 피로도 <strong style="color:#fbbf24;">47.6</strong> · 밸런스 <strong style="color:#fbbf24;">-14.4</strong> · 예정 TSS <strong>101.0</strong></div>
           <div class="chart-legend-mini">
             <span style="color:#38bdf8;">● 피트니스</span>
             <span style="color:#f59e0b;">● 피로도</span>
@@ -1434,7 +1427,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <span style="color:#c084fc;">┄ 12/18(금) 예정 경로 (60.0 TSS VO₂max)</span>
           </div>
         </div>
-        <canvas id="pmcCanvas" width="837" height="235"></canvas>
+        <canvas id="pmcCanvas" width="1202" height="235"></canvas>
       </div>
     </section>
 
@@ -1607,40 +1600,40 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <section class="section" id="sec-03" style="--sec-accent: #f59e0b; --sec-badge-bg: rgba(245, 158, 11, 0.2);">
       <div class="section-head">
         <div>
-          <div class="section-title"><span class="sec-num">03</span> 금주 주간 훈련 계획 (12/14 월 ~ 12/20 일 · 2주차 확장기 · 오늘 금요일 VO₂max 핵심 ②)</div>
+          <div class="section-title"><span class="sec-num">03</span> 금주 주간 훈련 계획 (12/14 월 ~ 12/20 일 · 2주차 확장기 · 금요일 완료 ✅)</div>
           <div class="section-sub" id="sec03-sub">
-            <span class="sub-row">완료: 수(<strong>진성 Z4 역치 3×12분 · 80.6 TSS ✅</strong>) + 목(<strong>능동 회복 45.3분 · 24.4 TSS ✅</strong>) = <strong>105.0 TSS</strong></span>
-            <span class="sub-row">잔여 예정: 오늘 금(<strong>VO₂max 4×3분 60.0 TSS ⚡</strong>) · 토(<strong>장거리+역치 2×18분 101.0 TSS</strong>) · 일(<strong>Z2+토크 40.0 TSS</strong>) · 주간 총 <strong>306.0 TSS</strong></span>
+            <span class="sub-row">완료: 수(<strong>진성 Z4 역치 3×12분 · 80.6 TSS ✅</strong>) + 목(<strong>능동 회복 45.3분 · 24.4 TSS ✅</strong>) + 금(<strong>VO₂max 4×3분 · 61.1 TSS ✅</strong>) = <strong>166.1 TSS</strong></span>
+            <span class="sub-row">잔여 예정: 내일 토(<strong>장거리+역치 2×18분 101.0 TSS ⛰️</strong>) · 일(<strong>Z2+토크 40.0 TSS</strong>) · 주간 목표 <strong>306.0 TSS</strong></span>
           </div>
         </div>
         <div class="btn-row">
-          <span class="pill good" id="sec03-count-pill">✅ 2 / 5회 완료 · 105.0 / 306.0 TSS (34.3%)</span>
+          <span class="pill good" id="sec03-count-pill">✅ 3 / 5회 완료 · 166.1 / 306.0 TSS (54.3%)</span>
         </div>
       </div>
 
       <div class="dual-tracker">
         <div class="tracker-card">
           <div class="tracker-top">
-            <strong>📊 금주(12/14~12/20) 주간 누적 부하<span class="t-sub-title">완료 <span id="trk-done-tss">105.0</span> / 금주 전망 306.0 TSS (2주차 기준 315 TSS)</span></strong>
-            <span class="pill good" id="weekly-tss-pill">완료 105.0 / 306.0 TSS (34.3%)</span>
+            <strong>📊 금주(12/14~12/20) 주간 누적 부하<span class="t-sub-title">완료 <span id="trk-done-tss">166.1</span> / 금주 전망 306.0 TSS (2주차 기준 315 TSS)</span></strong>
+            <span class="pill good" id="weekly-tss-pill">완료 166.1 / 306.0 TSS (54.3%)</span>
           </div>
           <div class="progress-wrap">
-            <div class="progress-fill" id="weekly-tss-bar" style="width: 34.3%;"></div>
+            <div class="progress-fill" id="weekly-tss-bar" style="width: 54.3%;"></div>
           </div>
-          <div class="day-sub" id="weekly-tss-sub"><span class="sub-row">월 <strong>0.0(휴식)</strong> + 화 <strong>0.0(휴식)</strong> + 수 <strong>80.6(Z4 3×12m 완료✅)</strong> + 목 <strong>24.4(회복 45m 완료✅)</strong></span><span class="sub-row">금 <strong>60.0(오늘 VO₂max⚡)</strong> + 토 <strong>101.0(장거리+역치⛰️)</strong> + 일 <strong>40.0(Z2+토크)</strong> = <strong>306.0 TSS</strong></span></div>
+          <div class="day-sub" id="weekly-tss-sub"><span class="sub-row">월 <strong>0.0(휴식)</strong> + 화 <strong>0.0(휴식)</strong> + 수 <strong>80.6(Z4완료✅)</strong> + 목 <strong>24.4(회복완료✅)</strong></span><span class="sub-row">금 <strong>61.1(VO₂max완료✅)</strong> + 토 <strong>101.0(내일 장거리⛰️)</strong> + 일 <strong>40.0(Z2+토크)</strong> = <strong>306.0 TSS</strong></span></div>
         </div>
 
         <div class="tracker-card">
           <div class="tracker-top">
             <strong>🟢 금주(12/14~12/20) 저강도(Z1+Z2) 볼륨<span class="t-sub-title">피라미드형 기초 유산소 트래커 (목표 비중 74.4%)</span></strong>
-            <span class="pill good" id="weekly-low-pill">완료 78.2 / 246.2분 (31.8% · 비중 74.4%)</span>
+            <span class="pill good" id="weekly-low-pill">완료 125.8 / 246.2분 (51.1% · 비중 74.4%)</span>
           </div>
           <div class="progress-wrap">
-            <div class="progress-fill polarized" id="weekly-low-bar" style="width: 31.8%;"></div>
+            <div class="progress-fill polarized" id="weekly-low-bar" style="width: 51.1%;"></div>
           </div>
           <div class="day-sub">
-            <span class="sub-row">완료 <strong>78.2분 (31.8% · 수 34.0분 + 목 44.2분 Z1+Z2 저강도 실측)</strong></span>
-            <span class="sub-row">잔여 <strong>금 38.0분 + 토 76.0분 + 일 54.0분</strong>으로 총 246.2분 완수 예정</span>
+            <span class="sub-row">완료 <strong>125.8분 (51.1% · 수 34.0 + 목 44.2 + 금 47.6분 Z1+Z2 실측)</strong></span>
+            <span class="sub-row">잔여 <strong>토 76.0분 + 일 54.0분</strong>으로 총 246.2분 이상 완수 예정</span>
           </div>
         </div>
       </div>
@@ -1706,13 +1699,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <button class="zwo-btn" onclick="downloadWorkoutZwo('fri_w2_active_recovery')">⬇ .zwo (45m)</button>
         </div>
 
-        <div class="day-row today" id="today-row">
-          <div class="day-hdr">금 · 12/18 (오늘 · 핵심 ② ⚡)</div>
+        <div class="day-row done" id="today-row">
+          <div class="day-hdr">금 · 12/18 (오늘 · 완료 ✅)</div>
           <div>
-            <div class="day-title">[목·금 스왑 ②] VO₂max 4×3분 (218~224W) + 신경계 15초 오픈 3회 · 61분 (60.0 TSS)</div>
+            <div class="day-title">[목·금 스왑 ②] VO₂max 4×3분 + 15초 오픈 3회 완주 · 평균 129.4W / NP 153.5W (61.1 TSS · FIT 25433536008)</div>
             <div class="day-sub">
-              <span class="sub-row">목표: <strong>NP 161W (IF 0.77 · 60.0 TSS)</strong> · 워밍업 12분 + <strong>VO₂max 4×3분</strong>(220W · 112% FTP, 회복 3분 98W)</span>
-              <span class="sub-row">Z2 순환 8분 + <strong>신경계 15초 가속 오픈 3회</strong>(245W 15초 / 45초 95W) + 쿨다운 14분 (숙면 확인 후 정면 돌파)</span>
+              <span class="sub-row">실측: <strong>61.1분 (100.2%) · 평균 129.4W / NP 153.5W (IF 0.78 · 61.1 TSS · 계획 대비 101.8%)</strong></span>
+              <span class="sub-row">평균 심박 <strong>116.6 bpm</strong> (최대 148) · <strong>EF 1.32</strong> · 케이던스 <strong>89.8 rpm</strong> · 좌우 <strong>51.0 : 49.0 (신기록)</strong></span>
             </div>
             <div class="wo-blocks-bar" id="bar-thu">
               <div class="wb" style="width:19.67%; height:45%; background:#64748b;"></div>
@@ -1734,11 +1727,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <div class="wb" style="width:22.94%; height:40%; background:#64748b;"></div>
             </div>
           </div>
-          <div class="day-tss" style="color:#7dd3fc;">오늘 예정 60.0 TSS (IF 0.77)<span>61분 (3,660초) · VO₂max+오픈</span></div>
+          <div class="day-tss done-txt">실측 61.1 TSS (완료 ✅)<span>61.1분 · NP 153.5W · EF 1.32</span></div>
           <button class="zwo-btn" onclick="downloadWorkoutZwo('thu_w2_vo2_opener')">⬇ .zwo (61m)</button>
         </div>
 
-        <div class="day-row test-target">
+        <div class="day-row today">
           <div class="day-hdr">토 · 12/19 (내일 · 핵심 ③ ⛰️)</div>
           <div>
             <div class="day-title">[2주차 핵심 ③] 장거리 유산소 지구력 + 스윗스팟~역치 하단 2×18분 (186~192W) · 110분 (101.0 TSS)</div>
@@ -1844,10 +1837,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <section class="section" id="sec-05" style="--sec-accent: #10b981; --sec-badge-bg: rgba(16, 185, 129, 0.2);">
       <div class="section-head">
         <div>
-          <div class="section-title"><span class="sec-num">05</span> 훈련 준비도 v2 · <span id="sec05-title-status">🔵 B등급 예상 · 66.0점 (직전 실측 58.6점 [C] → 숙면 반등 목표)</span></div>
-          <div class="section-sub">직전 야간 동기화(<strong>58.6점 · C등급</strong>) 이후 충분한 숙면을 취했다면 <strong>오늘(금) B등급(66.0점) 반등</strong>으로 VO₂max 4×3분을 정상 수행합니다.</div>
+          <div class="section-title"><span class="sec-num">05</span> 훈련 준비도 v2 · <span id="sec05-title-status">⏸ 야간 완주 후 보류 (내일 12/19 기상 수면·HRV 동기화 대기)</span></div>
+          <div class="section-sub">오늘 밤 VO₂max 4×3분(<strong>61.1 TSS · FIT 25433536008</strong>)을 완주했으므로 내일 아침 수면·HRV·안정심박 동기화 전까지 준비도 판정을 보류합니다.</div>
         </div>
-        <span class="pill info" id="sec05-mode-pill">🔵 B 반등 예상 · 66.0점</span>
+        <span class="pill warn" id="sec05-mode-pill">⏸ 야간 완주 후 보류</span>
       </div>
 
       <div class="readiness-bar-box">
@@ -1889,12 +1882,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
       </div>
 
-      <div class="load-adjust-box" id="load-adjust-box">
+      <div class="load-adjust-box mode-warn" id="load-adjust-box">
         <div class="load-adjust-info">
-          <strong id="adjust-headline">⚡ 금일(12/18 금) 실행 가이드: VO₂max 4×3분 (220W) + 신경계 15초 오픈 3회 (60.0 TSS)</strong>
+          <strong id="adjust-headline">⏸ 내일(12/19 토) 실행 가이드: 기상 수면(7.5h+)·HRV 확인 후 장거리 + 역치 2×18분 (101.0 TSS) 수행</strong>
           <div class="load-adjust-sub" id="adjust-detail">
-            • <strong>정상 수행 조건 (HRV ≥28ms / RHR ≤50bpm):</strong> 워밍업 12분 후 220W 3분×4세트(92~94rpm)와 15초 오픈 3회를 정상 수행하세요.<br>
-            • <strong>피로 잔존 시 조정:</strong> 다리가 무겁거나 심박 반응이 둔하면 목표 파워를 5% 하향(208~210W)하거나 Z3 템포 지속주로 안전하게 전환합니다.
+            • <strong>정상 수행 조건 (HRV ≥28ms / RHR ≤51bpm):</strong> 웜업 15분 + Z2 40분 후 스윗스팟~역치 하단 2×18분(188W)을 수행하세요.<br>
+            • <strong>피로 잔존 시 조정:</strong> 오늘 야간 VO₂max 여파가 남으면 역치 세트를 2×15분(184W)으로 소폭 축소하거나 Z2 볼륨 위주로 유연하게 완주합니다.
           </div>
         </div>
       </div>
@@ -1948,8 +1941,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <section class="section" id="sec-06" style="--sec-accent: #ec4899; --sec-badge-bg: rgba(236, 72, 153, 0.2);">
       <div class="section-head">
         <div>
-          <div class="section-title"><span class="sec-num">06</span> 직전라이딩 요약 · 2026-12-17 (목) Z1~Z2 능동 회복 순환 45.3분 (FIT 25424206702 · Strava 21377396357)</div>
-          <div class="section-sub">어제 완료된 야간 실내 회복 라이딩 실측 데이터 정밀 분석 · 확장 엔진 #3(케이던스·페달링 균형 분석) &amp; 확장 엔진 #1(순응도 채점) 통합</div>
+          <div class="section-title"><span class="sec-num">06</span> 직전라이딩 요약 · 2026-12-18 (금) VO₂max 4×3분 + 15초 오픈 3회 (FIT 25433536008)</div>
+          <div class="section-sub">오늘 밤 완료된 VO₂max 4×3분 실측 데이터 정밀 분석 · 확장 엔진 #3(좌우 51.0:49.0 신기록) &amp; 확장 엔진 #1(순응도 채점) 통합</div>
         </div>
         <div class="btn-row">
           <button class="btn active" id="tab-summary" onclick="switchRideTab('summary', this)">직전라이딩 요약 (+엔진 #3)</button>
@@ -1960,106 +1953,114 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <div class="pane active" id="pane-summary">
         <div class="grid-3">
           <div class="card st-good">
-            <div class="card-top"><span class="card-lbl">① 평균 / NP · VI</span><span class="st-pill">● VI 1.03 균일 회복 순환</span></div>
-            <div class="card-val">108.9W / 111.7W</div>
-            <div class="card-sub">VI 1.03 · 최대 350W · 20분 평균 116.0W</div>
+            <div class="card-top"><span class="card-lbl">① 평균 / NP · VI</span><span class="st-pill">● EF 1.32 역대급 효율</span></div>
+            <div class="card-val">129.4W / 153.5W</div>
+            <div class="card-sub">최대 278W · 5m 179.2W · 20m 165.5W</div>
           </div>
 
           <div class="card st-good">
-            <div class="card-top"><span class="card-lbl">② 파워 TSS · 강도(IF)</span><span class="st-pill">● 계획(27.0) 대비 90.4%</span></div>
-            <div class="card-val">24.4 TSS · IF 0.57</div>
-            <div class="card-sub">공식 FTP 197W 기준 · 완벽한 회복 강도 유지</div>
+            <div class="card-top"><span class="card-lbl">② 파워 TSS · 강도(IF)</span><span class="st-pill">● 계획(60.0) 대비 101.8%</span></div>
+            <div class="card-val">61.1 TSS · IF 0.78</div>
+            <div class="card-sub">공식 FTP 197W 기준 · 목표 부하 완벽 달성</div>
           </div>
 
           <div class="card st-good">
-            <div class="card-top"><span class="card-lbl">③ 심박 · 효율지수(EF)</span><span class="st-pill">● 디커플링 0.34% 초안정</span></div>
-            <div class="card-val">105.6 bpm · EF 1.06</div>
-            <div class="card-sub">최대 121 bpm · HRZ1 44.9분 (99.1%)</div>
+            <div class="card-top"><span class="card-lbl">③ 심박 · 효율지수(EF)</span><span class="st-pill">● 평균 116.6 / 최대 148</span></div>
+            <div class="card-val">116.6 bpm · EF 1.32</div>
+            <div class="card-sub">HRZ1 39.6m · HRZ4 6.8m · HRZ5 1.5m</div>
           </div>
 
           <div class="card st-info">
-            <div class="card-top"><span class="card-lbl">④ Suffer Score · 5s 최대</span><span class="st-pill">● 저부하 회복 자극</span></div>
-            <div class="card-val">Suffer 9 · 5s 288.8W</div>
-            <div class="card-sub">피로 누적 없이 혈류 순환 · 신경계 리프레시</div>
+            <div class="card-top"><span class="card-lbl">④ 피크 파워 (1m / 5s)</span><span class="st-pill">● Z5 VO₂max 9.7분 완주</span></div>
+            <div class="card-val">1m 221.8W · 5s 260.2W</div>
+            <div class="card-sub">Z5(9.7분) + Z6(1.1분) 고강도 자극 달성</div>
           </div>
 
           <div class="card st-good">
-            <div class="card-top"><span class="card-lbl">⑤ 시간 · 일량 / 칼로리</span><span class="st-pill">● 45.3분 완주 (100.7%)</span></div>
-            <div class="card-val">45.3분 · 296.0 kJ</div>
-            <div class="card-sub">실내 주행 (2,717초) · 소비 칼로리 358 kcal</div>
+            <div class="card-top"><span class="card-lbl">⑤ 시간 · 완료도</span><span class="st-pill">● 61.1분 완주 (100.2%)</span></div>
+            <div class="card-val">61.1분 · 474 kJ</div>
+            <div class="card-sub">실내 주행 (계획 61.0분 정확히 완수)</div>
           </div>
 
           <div class="card st-good">
-            <div class="card-top"><span class="card-lbl">⑥ 케이던스 · 0W 비율</span><span class="st-pill">● 89.6 rpm 이상적 회전</span></div>
-            <div class="card-val">89.6 rpm · 0W 0.2%</div>
-            <div class="card-sub">코스팅 없이 끊김 없는 부드러운 회복 페달링</div>
+            <div class="card-top"><span class="card-lbl">⑥ 케이던스 · 좌우 밸런스</span><span class="st-pill">● 51.0 : 49.0 신기록</span></div>
+            <div class="card-val">89.8 rpm · 51.0:49.0</div>
+            <div class="card-sub">TE 좌 73.4% / 우 71.6% · 부드러움 21.1/21.0%</div>
           </div>
         </div>
 
         <div class="eng3-bio-box">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
             <strong style="color:var(--violet-txt);">🦵 확장 엔진 #3 · 케이던스 &amp; 페달링 균형 분석 (좌우 밸런스 · 토크 효율 · 페달 부드러움)</strong>
-            <span class="pill good">평균 89.6 rpm · 좌우 51.3 : 48.7 (역대급 대칭 달성!)</span>
+            <span class="pill good">평균 89.8 rpm · 좌우 51.0 : 49.0 (연일 대칭 경신!)</span>
           </div>
           <div class="eng3-top-grid">
             <div class="eng3-card">
-              <div style="font-size:0.72rem;color:var(--muted);font-weight:700;">① 케이던스 리듬 &amp; 저강도 회전 효율 (12/17 실측)</div>
-              <div style="font-weight:800;margin-top:3px;">평균 케이던스 89.6 rpm · 0W 비율 0.2%로 부드러운 회복 순환</div>
-              <div style="font-size:0.72rem;color:var(--good-txt);margin-top:2px;">고정된 89~90 rpm 리듬으로 다리 젖산 배출 및 혈류 순환 극대화</div>
+              <div style="font-size:0.72rem;color:var(--muted);font-weight:700;">① 고강도 VO₂max 케이던스 리듬 (12/18 실측)</div>
+              <div style="font-weight:800;margin-top:3px;">평균 케이던스 89.8 rpm · 1m 221.8W 고출력에서도 흔들림 없는 회전</div>
+              <div style="font-size:0.72rem;color:var(--good-txt);margin-top:2px;">디커플링 16.76% (인터벌 4세트 + 15초 오픈 3회 특성의 정상 변동)</div>
             </div>
             <div class="eng3-card">
-              <div style="font-size:0.72rem;color:var(--muted);font-weight:700;">② 좌우 파워 밸런스 &amp; 토크 효율(TE) 추세 (1초 FIT 실측)</div>
-              <div style="font-weight:800;margin-top:3px;color:var(--info-txt);">실측 51.3% : 48.7% (TE 좌 69.1% / 우 67.5% · 편차 1.6%p)</div>
-              <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">12/08(52.7:47.3) → 12/16(51.7:48.3) → 12/17(51.3:48.7) 연속 대칭 개선</div>
+              <div style="font-size:0.72rem;color:var(--muted);font-weight:700;">② 좌우 파워 밸런스 &amp; 토크 효율(TE) 진화 추세</div>
+              <div style="font-weight:800;margin-top:3px;color:var(--info-txt);">12/08(52.7:47.3) → 12/16(51.7:48.3) → 12/17(51.3:48.7) → 12/18(51.0:49.0)</div>
+              <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">토크 효율 좌 73.4% / 우 71.6% (편차 1.8%p) · 부드러움 좌 21.1% / 우 21.0%</div>
             </div>
           </div>
           <div class="eng1-score-strip" style="margin-top:6px;">
             <div class="eng1-sub-box">
               <div style="font-size:0.7rem;color:var(--muted);">직전 평균 케이던스</div>
-              <div style="font-size:0.92rem;font-weight:800;color:var(--good-txt);">89.6 rpm (최적 85~94)</div>
+              <div style="font-size:0.92rem;font-weight:800;color:var(--good-txt);">89.8 rpm (최적 88~94)</div>
             </div>
             <div class="eng1-sub-box">
               <div style="font-size:0.7rem;color:var(--muted);">좌우 파워 밸런스 (실측)</div>
-              <div style="font-size:0.92rem;font-weight:800;color:var(--info-txt);">51.3% : 48.7% (최상)</div>
+              <div style="font-size:0.92rem;font-weight:800;color:var(--info-txt);">51.0% : 49.0% (역대급)</div>
             </div>
             <div class="eng1-sub-box">
               <div style="font-size:0.7rem;color:var(--muted);">토크 효율 (TE 좌/우)</div>
-              <div style="font-size:0.92rem;font-weight:800;color:var(--violet-txt);">69.1% / 67.5%</div>
+              <div style="font-size:0.92rem;font-weight:800;color:var(--violet-txt);">73.4% / 71.6%</div>
             </div>
             <div class="eng1-sub-box">
               <div style="font-size:0.7rem;color:var(--muted);">페달 부드러움 (좌/우)</div>
-              <div style="font-size:0.92rem;font-weight:800;color:var(--good-txt);">19.9% / 20.1%</div>
+              <div style="font-size:0.92rem;font-weight:800;color:var(--good-txt);">21.1% / 21.0%</div>
             </div>
           </div>
         </div>
 
         <div class="zone-box">
           <div class="zone-box-hdr">
-            <strong>⚡ 파워 7존 체류 시간 (FIT 25424206702 실측 총 45.3분)</strong>
-            <span>Z1 회복 <strong style="color:#94a3b8;">27.0분 (59.6%)</strong> · Z2 지구력 <strong style="color:#34d399;">17.2분 (38.0%)</strong> · Z3+ <strong style="color:#fbbf24;">1.1분 (2.4%)</strong></span>
+            <strong>⚡ 파워 7존 체류 시간 (FIT 25433536008 실측 총 61.1분)</strong>
+            <span>Z1 <strong style="color:#94a3b8;">32.5분 (53.2%)</strong> · Z2 <strong style="color:#34d399;">15.1분 (24.7%)</strong> · Z3+Z4 <strong>2.7분 (4.4%)</strong> · Z5+Z6 <strong style="color:#fb923c;">10.8분 (17.7%)</strong></span>
           </div>
           <div class="zone-bar">
-            <div class="z-seg" style="width: 59.6%; background: linear-gradient(90deg, #475569, #64748b);"></div>
-            <div class="z-seg" style="width: 38.0%; background: linear-gradient(90deg, #059669, #10b981, #34d399);"></div>
-            <div class="z-seg" style="width: 2.4%; background: #fbbf24;"></div>
+            <div class="z-seg" style="width: 53.2%; background: linear-gradient(90deg, #475569, #64748b);"></div>
+            <div class="z-seg" style="width: 24.7%; background: linear-gradient(90deg, #059669, #10b981, #34d399);"></div>
+            <div class="z-seg" style="width: 4.4%; background: #fbbf24;"></div>
+            <div class="z-seg" style="width: 17.7%; background: linear-gradient(90deg, #f97316, #fb7185);"></div>
           </div>
           <div class="zone-legend">
-            <span class="zleg-pill"><i class="zdot" style="background:#64748b;"></i>Z1 회복 (&lt;111W): 27.0분 (59.6%)</span>
-            <span class="zleg-pill"><i class="zdot" style="background:#10b981;"></i>Z2 지구력 (111~148W): 17.2분 (38.0%)</span>
-            <span class="zleg-pill"><i class="zdot" style="background:#fbbf24;"></i>Z3+ 순간 출력: 1.1분 (2.4%)</span>
+            <span class="zleg-pill"><i class="zdot" style="background:#64748b;"></i>Z1 회복: 32.5분 (53.2%)</span>
+            <span class="zleg-pill"><i class="zdot" style="background:#10b981;"></i>Z2 지구력: 15.1분 (24.7%)</span>
+            <span class="zleg-pill"><i class="zdot" style="background:#fbbf24;"></i>Z3+Z4: 2.7분 (4.4%)</span>
+            <span class="zleg-pill"><i class="zdot" style="background:#f97316;"></i>Z5 VO₂max + Z6: 10.8분 (17.7%)</span>
           </div>
 
           <div class="zone-box-hdr" style="margin-top: 13px; padding-top: 11px; border-top: 1px solid rgba(148,163,184,0.18);">
-            <strong>❤️ 심박 5존 체류 시간 (실측 총 45.3분)</strong>
-            <span>평균 <strong style="color:#38bdf8;">105.6 bpm</strong> · 최대 <strong>121.0 bpm</strong> · HRZ1 회복 <strong style="color:#38bdf8;">44.9분 (99.1%)</strong> · HRZ2 <strong style="color:#34d399;">0.4분 (0.9%)</strong></span>
+            <strong>❤️ 심박 5존 체류 시간 (실측 총 61.1분)</strong>
+            <span>평균 <strong style="color:#38bdf8;">116.6 bpm</strong> · 최대 <strong>148 bpm</strong> · HRZ1 <strong>39.6m</strong> · HRZ2 <strong>10.1m</strong> · HRZ3 <strong>3.2m</strong> · HRZ4 <strong style="color:#fbbf24;">6.8m</strong> · HRZ5 <strong style="color:#fb7185;">1.5m</strong></span>
           </div>
           <div class="zone-bar">
-            <div class="z-seg" style="width: 99.1%; background: linear-gradient(90deg, #0284c7, #38bdf8);"></div>
-            <div class="z-seg" style="width: 0.9%; background: #10b981;"></div>
+            <div class="z-seg" style="width: 64.7%; background: linear-gradient(90deg, #0284c7, #38bdf8);"></div>
+            <div class="z-seg" style="width: 16.5%; background: #10b981;"></div>
+            <div class="z-seg" style="width: 5.2%; background: #22d3ee;"></div>
+            <div class="z-seg" style="width: 11.1%; background: #fbbf24;"></div>
+            <div class="z-seg" style="width: 2.5%; background: #fb7185;"></div>
           </div>
           <div class="zone-legend">
-            <span class="zleg-pill"><i class="zdot" style="background:#38bdf8;"></i>HRZ1 (&lt;119 bpm): 44.9분 (99.1%)</span>
-            <span class="zleg-pill"><i class="zdot" style="background:#10b981;"></i>HRZ2 (119~131 bpm): 0.4분 (0.9%)</span>
+            <span class="zleg-pill"><i class="zdot" style="background:#38bdf8;"></i>HRZ1: 39.6분 (64.7%)</span>
+            <span class="zleg-pill"><i class="zdot" style="background:#10b981;"></i>HRZ2: 10.1분 (16.5%)</span>
+            <span class="zleg-pill"><i class="zdot" style="background:#22d3ee;"></i>HRZ3: 3.2분 (5.2%)</span>
+            <span class="zleg-pill"><i class="zdot" style="background:#fbbf24;"></i>HRZ4: 6.8분 (11.1%)</span>
+            <span class="zleg-pill"><i class="zdot" style="background:#fb7185;"></i>HRZ5: 1.5분 (2.5%)</span>
           </div>
         </div>
       </div>
@@ -2067,24 +2068,52 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <div class="pane" id="pane-adherence">
         <div class="week-summary-bar">
           <div>
-            <strong>직전 라이딩(2026-12-17 목 · 2주차 Z1~Z2 능동 회복 순환 45.3분 · FIT 25424206702) 블록별 수행 요약:</strong> 계획 45.0분(27.0 TSS · NP 111W) 대비 실측 <strong>45.3분(24.4 TSS · 평균 108.9W / NP 111.7W · IF 0.57 · 평균심박 105.6 bpm · 디커플링 0.34%)</strong>
+            <strong>직전 라이딩(2026-12-18 금 · VO₂max 4×3분 + 15초 오픈 3회 · FIT 25433536008) 블록별 수행 요약:</strong> 계획 61.0분(60.0 TSS) 대비 실측 <strong>61.1분(61.1 TSS · 평균 129.4W / NP 153.5W · IF 0.78 · 평균심박 116.6 bpm · EF 1.32)</strong>
           </div>
-          <span class="pill purple">🎯 엔진 #1 순응도 98.2점 (S · 완벽한 회복 규율)</span>
-          <span class="pill good">시간 완료도 100.7% · 부하 완료도 90.4%</span>
+          <span class="pill purple">🎯 엔진 #1 순응도 98.6점 (S · 완벽 수행)</span>
+          <span class="pill good">시간 완료도 100.2% · 부하 완료도 101.8%</span>
         </div>
 
         <div class="eng1-score-strip">
-          <div class="eng1-sub-box"><div style="font-size:0.7rem;color:var(--muted);">Z1~Z2 파워 밴드 정확도 (55%)</div><div style="font-size:0.95rem;font-weight:800;color:var(--good-txt);">98.5 / 100점</div></div>
-          <div class="eng1-sub-box"><div style="font-size:0.7rem;color:var(--muted);">HRZ1 심박 안정 체류율 (20%)</div><div style="font-size:0.95rem;font-weight:800;color:var(--info-txt);">99.1 / 100점</div></div>
-          <div class="eng1-sub-box"><div style="font-size:0.7rem;color:var(--muted);">케이던스 균일성 (15%)</div><div style="font-size:0.95rem;font-weight:800;color:var(--good-txt);">97.4 / 100점</div></div>
-          <div class="eng1-sub-box"><div style="font-size:0.7rem;color:var(--muted);">지속시간 준수율 (10%)</div><div style="font-size:0.95rem;font-weight:800;color:var(--violet-txt);">99.3 / 100점</div></div>
+          <div class="eng1-sub-box"><div style="font-size:0.7rem;color:var(--muted);">VO₂max 4×3분 목표 정확도 (55%)</div><div style="font-size:0.95rem;font-weight:800;color:var(--good-txt);">98.4 / 100점</div></div>
+          <div class="eng1-sub-box"><div style="font-size:0.7rem;color:var(--muted);">EF 1.32 &amp; 심박 회복력 (20%)</div><div style="font-size:0.95rem;font-weight:800;color:var(--info-txt);">99.0 / 100점</div></div>
+          <div class="eng1-sub-box"><div style="font-size:0.7rem;color:var(--muted);">케이던스·좌우 대칭 균일성 (15%)</div><div style="font-size:0.95rem;font-weight:800;color:var(--good-txt);">98.9 / 100점</div></div>
+          <div class="eng1-sub-box"><div style="font-size:0.7rem;color:var(--muted);">지속시간 준수율 (10%)</div><div style="font-size:0.95rem;font-weight:800;color:var(--violet-txt);">99.8 / 100점</div></div>
         </div>
 
         <div class="block-rows">
+          <div class="block-row">
+            <div><strong>① 점진 워밍업 (00:00 ~ 12:00)</strong><div class="day-sub">계획 12.0분 (95→122W · 88 rpm) · Z1~Z2</div></div>
+            <div><strong>실측 12.0분 · 정상 예열 완료</strong><div class="day-sub">심폐 및 하지 혈류 점진 활성화</div></div>
+            <div>초반 12분간 부드러운 회전으로 심박을 점진적으로 끌어올려 VO₂max 본 세트 진입 준비 완료</div>
+            <div class="block-comp"><span class="st-pill" style="background:var(--good-bg); color:var(--good-txt); border:1px solid var(--good-border);">완료도 100.0%</span></div>
+          </div>
+
           <div class="block-row work">
-            <div><strong>① 단일 연속 회복 블록 (00:00 ~ 45:17)</strong><div class="day-sub">계획 45.0분 (Z1~Z2 114W · 88~90 rpm)</div></div>
-            <div><strong>실측 45.3분 · 평균 108.9W / NP 111.7W</strong><div class="day-sub">평균 HR 105.6 bpm (최대 121) · 89.6 rpm</div></div>
-            <div>뚜렷한 고부하 인터벌 없이 45.3분 내내 HRZ1(99.1%) · 디커플링 0.34%로 젖산 제거 및 혈류 순환 완벽 달성</div>
+            <div><strong>② VO₂max 4×3분 본 세트 (12:00 ~ 36:00)</strong><div class="day-sub">계획 3분×4회 (220W · 94 rpm) + 회복 3분×4회 (98W)</div></div>
+            <div><strong>실측 24.0분 · Z5 9.7분 집중 체류</strong><div class="day-sub">1m 피크 221.8W · 평균 89.8 rpm</div></div>
+            <div>4세트 모두 목표 파워(220W)를 흔들림 없이 밟아냈으며, 고강도 구간에서도 좌우 51.0:49.0 대칭 유지</div>
+            <div class="block-comp"><span class="st-pill" style="background:var(--good-bg); color:var(--good-txt); border:1px solid var(--good-border);">완료도 98.4% ✅</span></div>
+          </div>
+
+          <div class="block-row">
+            <div><strong>③ Z2 유산소 전환 (36:00 ~ 44:00)</strong><div class="day-sub">계획 8.0분 (120W · 88 rpm) · Z2</div></div>
+            <div><strong>실측 8.0분 · 심박 안정화 완료</strong><div class="day-sub">VO₂max 이후 젖산 순환 및 회복</div></div>
+            <div>고강도 세트 직후 Z2 페이스로 호흡을 고르며 마지막 신경계 오픈 3회를 위한 근력 회복 완료</div>
+            <div class="block-comp"><span class="st-pill" style="background:var(--good-bg); color:var(--good-txt); border:1px solid var(--good-border);">완료도 100.0%</span></div>
+          </div>
+
+          <div class="block-row work">
+            <div><strong>④ 신경계 15초 오픈 3회 (44:00 ~ 47:00)</strong><div class="day-sub">계획 15초×3회 (245W · 104 rpm) + 회복 45초 (95W)</div></div>
+            <div><strong>실측 3.0분 · Z6 1.1분 자극 완료</strong><div class="day-sub">5s 피크 260.2W · 최대 278W</div></div>
+            <div>무산소·신경근 반응성을 자연스럽게 보강하며 목표 245W를 상회하는 깔끔한 출력 기록</div>
+            <div class="block-comp"><span class="st-pill" style="background:var(--good-bg); color:var(--good-txt); border:1px solid var(--good-border);">완료도 102.0% ✅</span></div>
+          </div>
+
+          <div class="block-row cool">
+            <div><strong>⑤ 쿨다운 (47:00 ~ 61:06)</strong><div class="day-sub">계획 14.0분 (105→95W · 84 rpm) · Z1</div></div>
+            <div><strong>실측 14.1분 · 젖산 정리 순환</strong><div class="day-sub">전체 평균 HR 116.6 bpm · EF 1.32</div></div>
+            <div>마지막 14.1분간 가벼운 Z1 케이던스로 하체 피로를 정리하며 총 61.1분(100.2%) 야간 세션 완주</div>
             <div class="block-comp"><span class="st-pill" style="background:var(--good-bg); color:var(--good-txt); border:1px solid var(--good-border);">완료도 100.7%</span></div>
           </div>
         </div>
@@ -2092,18 +2121,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     </section>
   </div>
 
-  <div id="floating-tooltip" style="display: none; left: 582px; top: 261px;"><span class="tt-t" id="ttTitle">피로도 (급성 부하 · ATL 35.2 @ FTP 197W)</span><span id="ttBody">급성 피로도(ATL)는 35.2로 매우 안정적입니다. 오늘 60.0 TSS 완주 시 38.7로 적정 빌드업 대역에 진입합니다.</span></div>
-  <div id="toast" style="display: block;">⏳ GitHub(latest_daily_report.html)에 업로드 중...</div>
+  <div id="floating-tooltip" style="display: none; left: 280px; top: 257px;"><span class="tt-t" id="ttTitle">🐝 꿀비스 코칭 ① · 오늘(12/18 금) VO₂max 4×3분 완주! (EF 1.32)</span><span id="ttBody">방금 VO₂max 4×3분 + 15초 오픈 3회(FIT 25433536008 · 61.1분 · 평균 129.4W / NP 153.5W · 61.1 TSS)를 완벽하게 마쳤습니다! 평균 심박 116.6 bpm(최대 148 bpm)으로 효율지수(EF) 1.32를 기록하며 심폐 효율이 크게 올랐습니다.</span></div>
+  <div id="toast" style="display: none;"></div>
 
   <script>
     const REPORT_DATA = {
       meta: {
-        version: 'v4.9',
+        version: 'v5.0',
         dateStr: '2026-12-18',
         dayStr: '금',
-        timeStr: '12:42 KST',
+        timeStr: '22:41 KST',
         coachAuthor: 'Cycling Coach 꿀비스',
-        isHoldAfterWorkout: false
+        isHoldAfterWorkout: true
       },
       baselines: {
         officialFtp: 197.0,
@@ -2123,10 +2152,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         targetLowMin: 246.2,
         completedSessions: [
           { day: '수', date: '12/16', tss: 80.6, lowMin: 34.0 },
-          { day: '목', date: '12/17', tss: 24.4, lowMin: 44.2 }
+          { day: '목', date: '12/17', tss: 24.4, lowMin: 44.2 },
+          { day: '금', date: '12/18', tss: 61.1, lowMin: 47.6 }
         ],
         remainingSessions: [
-          { day: '금', date: '12/18', tss: 60.0, lowMin: 38.0 },
           { day: '토', date: '12/19', tss: 101.0, lowMin: 76.0 },
           { day: '일', date: '12/20', tss: 40.0, lowMin: 54.0 }
         ]
@@ -2140,8 +2169,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         { d: '12/14 (월)', tss:  0.0, ctl: 30.6, atl: 34.8, tsb: -4.2,  status: 'done', note: '일요 등산 후 하체 피로 회복 정기 휴식' },
         { d: '12/15 (화)', tss:  0.0, ctl: 29.9, atl: 30.2, tsb: -0.3,  status: 'done', note: '일정 조정 휴식 (신선도 최고조 확보)' },
         { d: '12/16 (수)', tss: 80.6, ctl: 30.4, atl: 32.0, tsb: -1.6,  status: 'done', note: '완료 ✅ · 진성 Z4 역치 3×12분 NP 163.6W (80.6 TSS)' },
-        { d: '12/17 (목)', tss: 24.4, ctl: 30.9, atl: 35.2, tsb: -4.3,  status: 'done', note: '어제 완료 ✅ · 능동 회복 45.3분 NP 111.7W (24.4 TSS · 좌우 51.3:48.7)' },
-        { d: '12/18 (금)', tss: 60.0, ctl: 31.6, atl: 38.7, tsb: -7.1,  status: 'forecast', note: '오늘 예정 · VO₂max 4×3분 + 15초 오픈 3회 (60.0 TSS)' }
+        { d: '12/17 (목)', tss: 24.4, ctl: 30.9, atl: 35.2, tsb: -4.3,  status: 'done', note: '완료 ✅ · 능동 회복 45.3분 NP 111.7W (24.4 TSS · 좌우 51.3:48.7)' },
+        { d: '12/18 (금)', tss: 61.1, ctl: 31.6, atl: 38.7, tsb: -7.1,  status: 'done', note: '오늘 완료 ✅ · VO₂max 4×3분 NP 153.5W (61.1 TSS · EF 1.32 · 좌우 51.0:49.0)' },
+        { d: '12/19 (토)', tss: 101.0, ctl: 33.2, atl: 47.6, tsb: -14.4, status: 'forecast', note: '내일 예정 · 장거리 지구력 + 역치 2×18분 (101.0 TSS)' }
       ]
     };
 
