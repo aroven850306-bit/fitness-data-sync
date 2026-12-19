@@ -2121,7 +2121,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     </section>
   </div>
 
-  <div id="floating-tooltip" style="display: none; left: 914px; top: 181px;"><span class="tt-t" id="ttTitle">무결성 자가검증 엔진 (REPORT_DATA SSOT)</span><span id="ttBody">공식 FTP 197.0W 단일 기준 · 금주(12/14~12/20) 수~일 목표 306.0 TSS (수 80.6 + 목 24.4 + 금 61.1 완료 166.1 / 잔여 토 101.0 + 일 40.0 = 총 307.1 TSS) · 5개 타임라인 바 100.0% · 5종 .zwo 초단위(4,200s/2,700s/3,660s/6,600s/3,600s) 검증 통과</span></div>
+  <div id="floating-tooltip" style="display: none;"><span class="tt-t" id="ttTitle"></span><span id="ttBody"></span></div>
   <div id="toast" style="display: none;"></div>
 
   <script>
@@ -2369,6 +2369,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     function openGithubPushModal() {
+      // GitHub Secret Scanning 차단 방지를 위해 토큰은 코드에 고정하지 않고 localStorage에 저장해 사용합니다.
       const savedToken = (localStorage.getItem('kkulvis_github_token') || '').trim();
       if (savedToken) {
         pushReportToGitHub(savedToken);
@@ -2407,14 +2408,64 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       if (isDirect) showToast('⏳ GitHub(latest_daily_report.html)에 업로드 중...');
       const apiUrl = 'https://api.github.com/repos/aroven850306-bit/fitness-data-sync/contents/latest_daily_report.html';
       const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
+      const maxRetries = 3;
+      const contentB64 = utf8ToBase64(buildCleanReportHtml());
       try {
-        let sha;
-        const getRes = await fetch(apiUrl, { headers });
-        if (getRes.ok) sha = (await getRes.json()).sha;
-        const body = { message: `Update latest_daily_report.html (${REPORT_DATA.meta.dateStr} ${REPORT_DATA.meta.version})`, content: utf8ToBase64(buildCleanReportHtml()) };
-        if (sha) body.sha = sha;
-        const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
-        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+        let uploaded = false;
+        let lastErr = null;
+        for (let attempt = 1; attempt <= maxRetries; attempt++) {
+          try {
+            let sha;
+            // 미리보기(iFrame) CORS 프리플라이트 차단을 피하기 위해 커스텀 헤더(Cache-Control/Pragma) 제거
+            const getRes = await fetch(apiUrl, {
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Accept': 'application/vnd.github+json'
+              },
+              cache: 'no-store'
+            });
+            if (getRes.ok) {
+              const getJson = await getRes.json();
+              sha = getJson.sha;
+            } else if (getRes.status !== 404) {
+              const getErrText = await getRes.text();
+              throw new Error(`SHA 조회 실패 (HTTP ${getRes.status}): ${getErrText.slice(0, 120)}`);
+            }
+
+            const body = {
+              message: `Update latest_daily_report.html (${REPORT_DATA.meta.dateStr} ${REPORT_DATA.meta.version})`,
+              content: contentB64,
+              branch: 'main'
+            };
+            if (sha) body.sha = sha;
+
+            const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+            if (putRes.ok) {
+              uploaded = true;
+              break;
+            }
+            const errJson = await putRes.json().catch(() => ({}));
+            const detailMsg = errJson.message || `HTTP ${putRes.status}`;
+
+            // 409(Conflict) 등 일시 오류 시 최신 sha 재조회 후 자동 재시도
+            if ((putRes.status === 409 || putRes.status >= 500) && attempt < maxRetries) {
+              const retryMsg = `⚠️ 충돌(${putRes.status}) — 최신 SHA 재조회 후 자동 재시도 (${attempt}/${maxRetries})...`;
+              if (statusMsg) { statusMsg.style.color = '#fbbf24'; statusMsg.textContent = retryMsg; }
+              showToast(retryMsg);
+              await new Promise(r => setTimeout(r, 1000 * attempt));
+              continue;
+            }
+            throw new Error(`HTTP ${putRes.status} (${detailMsg})`);
+          } catch (innerErr) {
+            lastErr = innerErr;
+            if (attempt < maxRetries) {
+              const retryMsg = `⚠️ 네트워크/충돌 오류 — 자동 재시도 (${attempt}/${maxRetries})...`;
+              if (statusMsg) { statusMsg.style.color = '#fbbf24'; statusMsg.textContent = retryMsg; }
+              await new Promise(r => setTimeout(r, 1000 * attempt));
+            }
+          }
+        }
+        if (!uploaded) throw (lastErr || new Error('알 수 없는 업로드 오류'));
         if (statusMsg) { statusMsg.style.color = '#34d399'; statusMsg.textContent = '✅ 업로드 완료! latest_daily_report.html이 갱신되었습니다.'; }
         showToast('✅ GitHub 업로드 완료! (latest_daily_report.html 갱신)');
       } catch (err) {
