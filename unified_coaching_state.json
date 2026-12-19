@@ -1,6 +1,6 @@
 {
   "engine_version": "v2.7.1",
-  "generated_at_kst": "2026-12-20 07:28:11 KST",
+  "generated_at_kst": "2026-12-20 07:59:07 KST",
   "as_of_date": "2026-12-20",
   "baselines": {
     "official_ftp_watts": 197.0,
@@ -33,10 +33,10 @@
     "effective_grade": "B",
     "effective_score": 75.6,
     "is_hold_after_workout": false,
-    "sleep_debt_3d_hours": 8.7,
-    "hrv_today": null,
-    "hrv_7d_avg": 30.7,
-    "hrv_delta_pct": null,
+    "sleep_debt_3d_hours": 2.4,
+    "hrv_today": 38.0,
+    "hrv_7d_avg": 31.7,
+    "hrv_delta_pct": 19.9,
     "rhr_today": 48.0,
     "rhr_7d_avg": 50.3,
     "rhr_delta_bpm": -2.3,
